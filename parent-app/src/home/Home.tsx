@@ -615,7 +615,13 @@ export function Home({ token, onSessionExpired, onSignOut, initialView = "home" 
           account={
             <div className="flex flex-col gap-6">
               <ChildrenSection token={token} kids={kids} onChanged={refetch} />
-              <AccountSection token={token} email={profile.email} scheduledPurgeAt={profile.scheduledPurgeAt ?? null} onChanged={refetch} />
+              <AccountSection
+                token={token}
+                name={profile.name}
+                email={profile.email}
+                scheduledPurgeAt={profile.scheduledPurgeAt ?? null}
+                onChanged={refetch}
+              />
             </div>
           }
         />

@@ -453,10 +453,39 @@ export const api = {
       body: input
     });
   },
-  updateKid(token: string, kidId: string, input: { selfReportedTherapies?: string[]; selfReportedScheduleDays?: string[]; gender?: string }) {
-    return request<{ id: string; gender: string | null; selfReportedTherapies: string[]; selfReportedScheduleDays: string[] }>(
-      `/parent-kids/${kidId}`,
-      { token, method: "PATCH", body: input }
+  updateKid(
+    token: string,
+    kidId: string,
+    input: {
+      selfReportedTherapies?: string[];
+      selfReportedScheduleDays?: string[];
+      gender?: string;
+      firstName?: string;
+      lastName?: string;
+      dob?: string;
+    }
+  ) {
+    return request<{
+      id: string;
+      firstName: string;
+      lastName: string;
+      dob: string | null;
+      gender: string | null;
+      selfReportedTherapies: string[];
+      selfReportedScheduleDays: string[];
+    }>(`/parent-kids/${kidId}`, { token, method: "PATCH", body: input });
+  },
+  updateMyProfile(token: string, input: { name: string }) {
+    return request<{ id: string; email: string; name: string | null }>("/parent-auth/me", {
+      token,
+      method: "PATCH",
+      body: input
+    });
+  },
+  changeMyPassword(token: string, input: { currentPassword: string; newPassword: string }) {
+    return request<{ token: string; parent: { id: string; email: string; name: string | null } }>(
+      "/parent-auth/change-password",
+      { token, method: "POST", body: input }
     );
   },
   extractIep(token: string, kidId: string, source: IepSource) {

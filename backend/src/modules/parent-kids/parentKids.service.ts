@@ -51,7 +51,10 @@ export const parentKidsService = {
       data: {
         ...(input.selfReportedTherapies !== undefined ? { selfReportedTherapies: input.selfReportedTherapies } : {}),
         ...(input.selfReportedScheduleDays !== undefined ? { selfReportedScheduleDays: input.selfReportedScheduleDays } : {}),
-        ...(input.gender !== undefined ? { gender: input.gender } : {})
+        ...(input.gender !== undefined ? { gender: input.gender } : {}),
+        ...(input.firstName !== undefined ? { firstName: input.firstName } : {}),
+        ...(input.lastName !== undefined ? { lastName: input.lastName } : {}),
+        ...(input.dob !== undefined ? { dob: new Date(input.dob) } : {})
       }
     });
     if (result.count === 0) throw notFound("Kid not found");

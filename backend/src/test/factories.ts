@@ -46,8 +46,8 @@ export async function makeParent(overrides: { name?: string } = {}) {
   return { parent, token: signParentToken(parent.id) };
 }
 
-export async function makeKid(tenantId: string, parentId: string | null, overrides: { firstName?: string } = {}) {
-  return prisma.kid.create({ data: { tenantId, parentId, firstName: overrides.firstName ?? "Sam", lastName: "Testchild" } });
+export async function makeKid(tenantId: string, parentId: string | null, overrides: { firstName?: string; lastName?: string } = {}) {
+  return prisma.kid.create({ data: { tenantId, parentId, firstName: overrides.firstName ?? "Sam", lastName: overrides.lastName ?? "Testchild" } });
 }
 
 export async function linkTherapist(kidId: string, therapistId: string) {
