@@ -267,6 +267,8 @@ export type GoalItemEvidenceRow = {
   measurementBoolean: boolean | null;
   measurementText: string | null;
   confidence: number | null;
+  /** Set if a parent corrected this entry after the fact; null = never edited. */
+  editedAt?: string | null;
 };
 
 export type GoalItem = {

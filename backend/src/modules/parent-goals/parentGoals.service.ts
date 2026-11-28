@@ -1,8 +1,8 @@
 import { prisma } from "../../config/prisma";
-import { notFound } from "../../common/errors/AppError";
+import { conflict, notFound } from "../../common/errors/AppError";
 import { assertOwnsKid } from "../../common/access/parentKidAccess";
 import { extractEvidenceService } from "../ai/extractEvidence.service";
-import { ParentCreateEvidenceInput, ParentExtractEvidenceInput } from "./parentGoals.schemas";
+import { ParentCreateEvidenceInput, ParentExtractEvidenceInput, ParentUpdateEvidenceInput } from "./parentGoals.schemas";
 
 const centreSelect = { select: { id: true, name: true } };
 
@@ -78,5 +78,48 @@ export const parentGoalsService = {
         goalItem: { select: { id: true, customText: true, canonicalSkillItem: { select: { id: true, displayName: true } } } }
       }
     });
+  },
+
+  // Parent edits an entry they logged. Access check walks goalItem -> goal -> kidId so a stale
+  // evidenceId from another kid still 404s. Evidence created during a guided session can't be
+  // changed while that run is still live -- let it end first, otherwise the engine's own writes
+  // and the parent's edit race each other.
+  async updateEvidence(parentId: string, kidId: string, evidenceId: string, input: ParentUpdateEvidenceInput) {
+    await assertOwnsKid(parentId, kidId);
+    const existing = await prisma.goalItemEvidence.findUnique({
+      where: { id: evidenceId },
+      include: { goalItem: { select: { goal: { select: { kidId: true } } } }, sessionRun: { select: { status: true } } }
+    });
+    if (!existing || existing.goalItem.goal.kidId !== kidId) throw notFound("Entry not found");
+    if (existing.sessionRun?.status === "IN_PROGRESS") throw conflict("Finish the session first, then edit this entry.");
+    return prisma.goalItemEvidence.update({
+      where: { id: evidenceId },
+      data: {
+        ...(input.logDate !== undefined ? { logDate: new Date(input.logDate) } : {}),
+        ...(input.outcome !== undefined ? { outcome: input.outcome } : {}),
+        ...(input.supportLevel !== undefined ? { supportLevel: input.supportLevel } : {}),
+        ...(input.modality !== undefined ? { modality: input.modality } : {}),
+        ...(input.measurementValue !== undefined ? { measurementValue: input.measurementValue } : {}),
+        ...(input.measurementUnit !== undefined ? { measurementUnit: input.measurementUnit } : {}),
+        ...(input.measurementBoolean !== undefined ? { measurementBoolean: input.measurementBoolean } : {}),
+        ...(input.measurementText !== undefined ? { measurementText: input.measurementText } : {}),
+        editedAt: new Date()
+      },
+      include: {
+        centre: centreSelect,
+        goalItem: { select: { id: true, customText: true, canonicalSkillItem: { select: { id: true, displayName: true } } } }
+      }
+    });
+  },
+
+  async deleteEvidence(parentId: string, kidId: string, evidenceId: string) {
+    await assertOwnsKid(parentId, kidId);
+    const existing = await prisma.goalItemEvidence.findUnique({
+      where: { id: evidenceId },
+      include: { goalItem: { select: { goal: { select: { kidId: true } } } }, sessionRun: { select: { status: true } } }
+    });
+    if (!existing || existing.goalItem.goal.kidId !== kidId) throw notFound("Entry not found");
+    if (existing.sessionRun?.status === "IN_PROGRESS") throw conflict("Finish the session first, then delete this entry.");
+    await prisma.goalItemEvidence.delete({ where: { id: evidenceId } });
   }
 };

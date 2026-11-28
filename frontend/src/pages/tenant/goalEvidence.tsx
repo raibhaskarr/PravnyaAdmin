@@ -159,7 +159,18 @@ export function GoalEvidenceDetail({ goal, canEdit, onUpdated }: { goal: Goal; c
                 const mLabel = measurementLabel(e);
                 return (
                   <tr key={e.id}>
-                    <td>{formatDate(e.logDate)}</td>
+                    <td>
+                      {formatDate(e.logDate)}
+                      {e.editedAt ? (
+                        <span
+                          className="ml-1.5 inline-block rounded px-1.5 py-0.5 text-[0.65rem] font-semibold"
+                          style={{ background: "#fff2d6", color: "#8a5a1f" }}
+                          title={`Edited by the parent on ${formatDate(e.editedAt)}`}
+                        >
+                          Edited
+                        </span>
+                      ) : null}
+                    </td>
                     <td>{mLabel ?? OUTCOME_LABEL[e.outcome] ?? e.outcome}</td>
                     <td>{e.supportLevel.replace(/_/g, " ").toLowerCase()}</td>
                     <td>{e.modality.replace(/_/g, " ").toLowerCase()}</td>

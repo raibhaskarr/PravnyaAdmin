@@ -92,10 +92,11 @@ describe("<Goals /> detail", () => {
     expect(screen.queryByRole("button", { name: "Upload IEP" })).not.toBeInTheDocument();
 
     const entries = screen.getAllByRole("listitem");
+    // Home-logged entries carry an "Edit" button; therapist-tagged ones (with a centre) don't.
     expect(entries.map((li) => li.textContent)).toEqual([
-      `Taps shoulder${shortDate(d(9))}Did it independentlyLogged by you at home`,
+      `Taps shoulder${shortDate(d(9))}Did it independentlyLogged by you at homeEdit`,
       `Says help${shortDate(d(3))}Needed a little help${CENTRE_A.name}`,
-      "General practice—MYSTERYLogged by you at home"
+      "General practice—MYSTERYLogged by you at homeEdit"
     ]);
   });
 
@@ -145,5 +146,42 @@ describe("<Goals /> detail", () => {
     expect(mockApi.listGoals).toHaveBeenCalledTimes(2);
     // still on the same goal's detail
     expect(screen.getByRole("heading", { name: "Requests help" })).toBeInTheDocument();
+  });
+
+  test("Edit on a home entry patches it; Delete removes it; a therapist-tagged entry hides both", async () => {
+    mockApi.updateEvidence.mockResolvedValue({} as never);
+    mockApi.deleteEvidence.mockResolvedValue(undefined as never);
+    const { user } = renderGoals();
+    await user.click(await screen.findByRole("button", { name: /Requests help/ }));
+
+    // Edit affordance only on home-logged entries (centre === null).
+    const editButtons = screen.getAllByRole("button", { name: "Edit" });
+    expect(editButtons).toHaveLength(2);
+
+    await user.click(editButtons[0]);
+    await user.click(screen.getByRole("button", { name: "Needed a little help" }));
+    await user.click(screen.getByRole("button", { name: "Save change" }));
+    expect(mockApi.updateEvidence).toHaveBeenCalledWith("tok", "kid-1", expect.any(String), expect.objectContaining({ outcome: "PARTIAL" }));
+    await screen.findByRole("button", { name: "Log something for this goal" });
+
+    // Delete via confirm.
+    vi.spyOn(window, "confirm").mockReturnValueOnce(true);
+    await user.click(screen.getAllByRole("button", { name: "Edit" })[0]);
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+    expect(mockApi.deleteEvidence).toHaveBeenCalledWith("tok", "kid-1", expect.any(String));
+  });
+
+  test("Edited badge shows on an entry the parent corrected", async () => {
+    mockApi.listGoals.mockResolvedValueOnce([
+      makeGoal({
+        title: "Requests help",
+        createdById: null,
+        items: [makeItem({ customText: "Says help", evidence: [makeEvidence({ logDate: d(9), editedAt: d(10) })] })]
+      }),
+      careTeamGoal()
+    ]);
+    const { user } = renderGoals();
+    await user.click(await screen.findByRole("button", { name: /Requests help/ }));
+    expect(screen.getByText("Edited")).toBeInTheDocument();
   });
 });
