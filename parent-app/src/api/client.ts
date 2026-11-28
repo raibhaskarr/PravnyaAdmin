@@ -212,7 +212,22 @@ export type GoalItemEvidence = {
   measurementUnit: string | null;
   measurementBoolean: boolean | null;
   measurementText: string | null;
+  /** Set when the parent corrected this entry after the fact; null = never edited. */
+  editedAt?: string | null;
+  /** Set when the entry was created during a guided home session (blocks edit while run is live). */
+  sessionRunId?: string | null;
 };
+
+export type UpdateEvidenceInput = Partial<{
+  logDate: string;
+  outcome: string;
+  supportLevel: string;
+  modality: string;
+  measurementValue: number | null;
+  measurementUnit: string | null;
+  measurementBoolean: boolean | null;
+  measurementText: string | null;
+}>;
 
 export type GoalItem = {
   id: string;
@@ -477,6 +492,16 @@ export const api = {
       method: "POST",
       body: input
     });
+  },
+  updateEvidence(token: string, kidId: string, evidenceId: string, input: UpdateEvidenceInput) {
+    return request<GoalItemEvidence>(`/parent-kids/${kidId}/evidence/${evidenceId}`, {
+      token,
+      method: "PATCH",
+      body: input
+    });
+  },
+  deleteEvidence(token: string, kidId: string, evidenceId: string) {
+    return request<void>(`/parent-kids/${kidId}/evidence/${evidenceId}`, { token, method: "DELETE" });
   },
   extractEvidence(token: string, kidId: string, input: ExtractEvidenceInput) {
     return request<{ candidates: EvidenceCandidate[] } | { error: string }>(`/parent-kids/${kidId}/goals/extract-evidence`, {

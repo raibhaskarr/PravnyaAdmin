@@ -597,6 +597,8 @@ model GoalItemEvidence {
   sessionRunId       String?             @db.Uuid
   sessionRun         HomeSessionRun?     @relation(fields: [sessionRunId], references: [id], onDelete: SetNull)
   createdAt          DateTime            @default(now())
+  /// Set when a parent edited this entry after it was first logged. null = never edited.
+  editedAt           DateTime?
 
   @@index([goalItemId, logDate])
   @@index([sessionRunId])

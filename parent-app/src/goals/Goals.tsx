@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, ApiError, type Centre, type Goal } from "../api/client";
 import mark from "../brand/mark.svg";
+import { EditEvidenceForm } from "./EditEvidenceForm";
 import { LogEvidenceForm } from "./LogEvidenceForm";
 
 const STATUS_LABEL: Record<Goal["status"], string> = {
@@ -76,6 +77,7 @@ function GoalDetail({
   onBack: () => void;
 }) {
   const [logging, setLogging] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const recentEvidence = goal.items
     .flatMap((item) => item.evidence.map((e) => ({ ...e, itemLabel: item.customText ?? item.canonicalSkillItem?.displayName ?? "General practice" })))
     .sort((a, b) => (b.logDate ?? "").localeCompare(a.logDate ?? ""))
@@ -122,16 +124,53 @@ function GoalDetail({
           <p className="text-sm text-[var(--pv-ink-faint)]">Nothing logged yet.</p>
         ) : (
           <ul className="flex flex-col gap-2">
-            {recentEvidence.map((e) => (
-              <li key={e.id} className="rounded-xl border border-[var(--pv-border)] bg-[var(--pv-surface)] px-3 py-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-[var(--pv-ink)]">{e.itemLabel}</span>
-                  <span className="text-xs text-[var(--pv-ink-faint)]">{formatDate(e.logDate)}</span>
-                </div>
-                <p className="text-sm text-[var(--pv-ink-soft)]">{OUTCOME_LABEL[e.outcome] ?? e.outcome}</p>
-                <p className="mt-0.5 text-xs text-[var(--pv-ink-faint)]">{evidenceSourceLabel(e.centre)}</p>
-              </li>
-            ))}
+            {recentEvidence.map((e) =>
+              editingId === e.id ? (
+                <li key={e.id}>
+                  <EditEvidenceForm
+                    goal={goal}
+                    entry={e}
+                    token={token}
+                    kidId={kidId}
+                    onSaved={() => {
+                      setEditingId(null);
+                      onLogged();
+                    }}
+                    onDeleted={() => {
+                      setEditingId(null);
+                      onLogged();
+                    }}
+                    onCancel={() => setEditingId(null)}
+                  />
+                </li>
+              ) : (
+                <li key={e.id} className="rounded-xl border border-[var(--pv-border)] bg-[var(--pv-surface)] px-3 py-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="min-w-0 truncate text-sm font-medium text-[var(--pv-ink)]">{e.itemLabel}</span>
+                    <div className="flex flex-shrink-0 items-center gap-2">
+                      {e.editedAt ? (
+                        <span className="rounded-full bg-[var(--pv-orange-100)] px-1.5 py-0.5 text-[0.65rem] font-medium text-[#8a5a1f]">Edited</span>
+                      ) : null}
+                      <span className="text-xs text-[var(--pv-ink-faint)]">{formatDate(e.logDate)}</span>
+                    </div>
+                  </div>
+                  <p className="text-sm text-[var(--pv-ink-soft)]">{OUTCOME_LABEL[e.outcome] ?? e.outcome}</p>
+                  <div className="mt-0.5 flex items-center justify-between gap-2">
+                    <p className="text-xs text-[var(--pv-ink-faint)]">{evidenceSourceLabel(e.centre)}</p>
+                    {/* Only entries the parent can actually change -- a therapist-logged one isn't the parent's to edit. */}
+                    {!e.centre ? (
+                      <button
+                        type="button"
+                        onClick={() => setEditingId(e.id)}
+                        className="text-xs font-semibold text-[var(--pv-green-700)] hover:underline"
+                      >
+                        Edit
+                      </button>
+                    ) : null}
+                  </div>
+                </li>
+              )
+            )}
           </ul>
         )}
       </div>

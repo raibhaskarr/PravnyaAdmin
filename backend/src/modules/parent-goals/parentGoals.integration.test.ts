@@ -244,6 +244,147 @@ describe("parent goals", () => {
     });
   });
 
+  describe("PATCH /:kidId/evidence/:evidenceId (parent edits own entry)", () => {
+    async function logOne(w: Awaited<ReturnType<typeof world>>) {
+      const res = await api()
+        .post(evidencePath(w.kidA.id, w.goalA.goal.id))
+        .set(bearer(w.a.token))
+        .send({ ...EVIDENCE, goalItemId: w.goalA.goalItems[1].id });
+      assert.equal(res.status, 201);
+      return res.body.id as string;
+    }
+    const path = (kidId: string, evidenceId: string) => `/api/parent-kids/${kidId}/evidence/${evidenceId}`;
+
+    test("changes outcome / support / modality / measurement / date and stamps editedAt", async () => {
+      const w = await world();
+      const evidenceId = await logOne(w);
+      const res = await api()
+        .patch(path(w.kidA.id, evidenceId))
+        .set(bearer(w.a.token))
+        .send({ outcome: "PARTIAL", supportLevel: "VERBAL_PROMPT", modality: "AAC", measurementValue: 2, measurementUnit: "times", logDate: "2026-11-10" });
+      assert.equal(res.status, 200);
+      assert.equal(res.body.outcome, "PARTIAL");
+      assert.equal(res.body.supportLevel, "VERBAL_PROMPT");
+      assert.equal(res.body.modality, "AAC");
+      assert.equal(res.body.measurementValue, 2);
+      assert.equal(res.body.measurementUnit, "times");
+      assert.equal(new Date(res.body.logDate).toISOString().slice(0, 10), "2026-11-10");
+      assert.ok(res.body.editedAt, "editedAt is set on edit");
+      const row = await prisma.goalItemEvidence.findUniqueOrThrow({ where: { id: evidenceId } });
+      assert.ok(row.editedAt && Date.now() - row.editedAt.getTime() < 10_000);
+    });
+
+    test("a single-field edit leaves the rest alone", async () => {
+      const w = await world();
+      const evidenceId = await logOne(w);
+      const res = await api().patch(path(w.kidA.id, evidenceId)).set(bearer(w.a.token)).send({ outcome: "INCORRECT" });
+      assert.equal(res.status, 200);
+      assert.equal(res.body.outcome, "INCORRECT");
+      assert.equal(res.body.supportLevel, "INDEPENDENT");
+      assert.equal(res.body.modality, "UNKNOWN");
+    });
+
+    test("another family's evidenceId -> 404; nothing changes", async () => {
+      const w = await world();
+      const otherId = await (async () => {
+        const r = await api().post(evidencePath(w.kidB.id, w.goalB.goal.id)).set(bearer(w.b.token)).send(EVIDENCE);
+        return r.body.id as string;
+      })();
+      const res = await api().patch(path(w.kidA.id, otherId)).set(bearer(w.a.token)).send({ outcome: "INCORRECT" });
+      assert.equal(res.status, 404);
+      const row = await prisma.goalItemEvidence.findUniqueOrThrow({ where: { id: otherId } });
+      assert.equal(row.outcome, "CORRECT");
+      assert.equal(row.editedAt, null);
+    });
+
+    test("same parent's other kid's evidence under the wrong kidId -> 404", async () => {
+      const w = await world();
+      const siblingId = await (async () => {
+        const r = await api().post(evidencePath(w.kidA2.id, w.goalA2.goal.id)).set(bearer(w.a.token)).send(EVIDENCE);
+        return r.body.id as string;
+      })();
+      const res = await api().patch(path(w.kidA.id, siblingId)).set(bearer(w.a.token)).send({ outcome: "INCORRECT" });
+      assert.equal(res.status, 404);
+    });
+
+    test("an entry from a still-running home session is 409'd, not edited", async () => {
+      const w = await world();
+      const session = await prisma.homeSession.create({
+        data: { tenantId: w.tenant.id, kidId: w.kidA.id, authorName: "T", centreName: "C", title: "S", plan: {}, schedule: {}, source: "THERAPIST", status: "ACTIVE" }
+      });
+      const run = await prisma.homeSessionRun.create({ data: { sessionId: session.id, tenantId: w.tenant.id, kidId: w.kidA.id, state: {}, status: "IN_PROGRESS" } });
+      const evidence = await prisma.goalItemEvidence.create({
+        data: { goalItemId: w.goalA.goalItems[0].id, logDate: new Date(), outcome: "CORRECT", supportLevel: "INDEPENDENT", sessionRunId: run.id }
+      });
+      const res = await api().patch(path(w.kidA.id, evidence.id)).set(bearer(w.a.token)).send({ outcome: "INCORRECT" });
+      assert.equal(res.status, 409);
+      const row = await prisma.goalItemEvidence.findUniqueOrThrow({ where: { id: evidence.id } });
+      assert.equal(row.outcome, "CORRECT");
+
+      // Once the run is over, the edit goes through.
+      await prisma.homeSessionRun.update({ where: { id: run.id }, data: { status: "COMPLETED", endedAt: new Date() } });
+      const later = await api().patch(path(w.kidA.id, evidence.id)).set(bearer(w.a.token)).send({ outcome: "INCORRECT" });
+      assert.equal(later.status, 200);
+      assert.equal(later.body.outcome, "INCORRECT");
+    });
+
+    test("empty body -> 400", async () => {
+      const w = await world();
+      const id = await logOne(w);
+      assert.equal((await api().patch(path(w.kidA.id, id)).set(bearer(w.a.token)).send({})).status, 400);
+    });
+
+    test("401 without a parent token", async () => {
+      const w = await world();
+      const id = await logOne(w);
+      await expectParentAuthRequired("patch", path(w.kidA.id, id), w.staffToken, { outcome: "INCORRECT" });
+    });
+  });
+
+  describe("DELETE /:kidId/evidence/:evidenceId (parent removes own entry)", () => {
+    const path = (kidId: string, evidenceId: string) => `/api/parent-kids/${kidId}/evidence/${evidenceId}`;
+    async function logOne(w: Awaited<ReturnType<typeof world>>) {
+      const res = await api().post(evidencePath(w.kidA.id, w.goalA.goal.id)).set(bearer(w.a.token)).send(EVIDENCE);
+      return res.body.id as string;
+    }
+
+    test("204 removes the entry", async () => {
+      const w = await world();
+      const id = await logOne(w);
+      const res = await api().delete(path(w.kidA.id, id)).set(bearer(w.a.token));
+      assert.equal(res.status, 204);
+      assert.equal(await prisma.goalItemEvidence.count({ where: { id } }), 0);
+    });
+
+    test("another family's evidenceId -> 404; the row stays", async () => {
+      const w = await world();
+      const r = await api().post(evidencePath(w.kidB.id, w.goalB.goal.id)).set(bearer(w.b.token)).send(EVIDENCE);
+      const otherId = r.body.id as string;
+      const res = await api().delete(path(w.kidA.id, otherId)).set(bearer(w.a.token));
+      assert.equal(res.status, 404);
+      assert.equal(await prisma.goalItemEvidence.count({ where: { id: otherId } }), 1);
+    });
+
+    test("an entry from a still-running home session is 409'd, not removed", async () => {
+      const w = await world();
+      const session = await prisma.homeSession.create({
+        data: { tenantId: w.tenant.id, kidId: w.kidA.id, authorName: "T", centreName: "C", title: "S", plan: {}, schedule: {}, source: "THERAPIST", status: "ACTIVE" }
+      });
+      const run = await prisma.homeSessionRun.create({ data: { sessionId: session.id, tenantId: w.tenant.id, kidId: w.kidA.id, state: {}, status: "IN_PROGRESS" } });
+      const evidence = await prisma.goalItemEvidence.create({
+        data: { goalItemId: w.goalA.goalItems[0].id, logDate: new Date(), outcome: "CORRECT", supportLevel: "INDEPENDENT", sessionRunId: run.id }
+      });
+      assert.equal((await api().delete(path(w.kidA.id, evidence.id)).set(bearer(w.a.token))).status, 409);
+      assert.equal(await prisma.goalItemEvidence.count({ where: { id: evidence.id } }), 1);
+    });
+
+    test("401 without a parent token", async () => {
+      const w = await world();
+      const id = await logOne(w);
+      await expectParentAuthRequired("delete", path(w.kidA.id, id), w.staffToken);
+    });
+  });
+
   describe("POST /:kidId/goals/extract-evidence (AI)", () => {
     const path = (kidId: string) => `/api/parent-kids/${kidId}/goals/extract-evidence`;
     const candidate = (goalId: string) => ({
