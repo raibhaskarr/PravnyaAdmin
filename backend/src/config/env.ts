@@ -68,11 +68,25 @@ const envSchema = z.object({
   S3_SECRET_ACCESS_KEY: z.string().optional(),
   S3_FORCE_PATH_STYLE: boolFromEnv.default(false),
   // Web Push (schedule reminders in the parent app). Make a pair with `npx web-push generate-vapid-keys`.
-  // Without them reminders are off and the app doesn't offer them.
+  // Without them reminders are off and the app doesn't offer them. Being replaced by Pushwoosh --
+  // kept here so grandfathered subscribers keep getting reminders until they re-register.
   VAPID_PUBLIC_KEY: z.string().optional(),
   VAPID_PRIVATE_KEY: z.string().optional(),
+  // Pushwoosh is the unified sender going forward: one REST API for web + (future) Android/iOS.
+  // Without the app code + REST token the push service falls back to logging, same as the SMTP
+  // fallback -- nothing is actually sent, but the code paths still run. The Web SDK API key is
+  // optional; it's the browser's init key, read by the parent app, not the backend.
+  PUSHWOOSH_APP_CODE: z.string().optional(),
+  PUSHWOOSH_REST_API_TOKEN: z.string().optional(),
   // How often the reminder job runs. Never runs in tests.
   SCHEDULE_REMINDERS_ENABLED: boolFromEnv.default(true),
+  // Therapy-slot reminders (10 min before each weekly ScheduleSlot). Shares the 5-min cron.
+  THERAPY_SLOT_REMINDERS_ENABLED: boolFromEnv.default(true),
+  // Daily "did you log it?" nudge, ~60 min after a slot ended when nothing has been logged that
+  // day for the kid. Runs hourly.
+  LOG_NUDGE_ENABLED: boolFromEnv.default(true),
+  // Monday morning digest (email). Runs hourly, idempotent per parent per week.
+  WEEKLY_DIGEST_ENABLED: boolFromEnv.default(true),
   // Mulberry symbol pictures (see modules/symbols). Pinned to the commit the index was built from.
   SYMBOLS_BASE_URL: z.string().default("https://cdn.jsdelivr.net/gh/mulberrysymbols/mulberry-symbols@fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN"),
   /** ARASAAC pictograms CDN. Can be swapped for our own bucket once we proxy them. */

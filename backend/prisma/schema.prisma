@@ -443,8 +443,15 @@ model Parent {
   createdByTenant   Tenant?  @relation(fields: [createdByTenantId], references: [id], onDelete: SetNull)
   therapistInvitations TherapistInvitation[]
   pushSubscriptions PushSubscription[]
+  pushDevices       PushDevice[]
   therapistQuestions TherapistQuestion[]
   visualSchedules VisualSchedule[]
+  /// Notification preferences: default to all-on so a newly-registered parent gets the reminders
+  /// without a second setup step. Each can be turned off from Profile -> Notifications.
+  notifyTherapySlots  Boolean  @default(true)
+  notifyLogNudge      Boolean  @default(true)
+  notifyWeeklyDigest  Boolean  @default(true)
+  weeklyDigestsSent   WeeklyDigestSent[]
   /// Set when the parent asks to delete their account; cleared if they cancel. After
   /// scheduledPurgeAt (30 days later) the daily purge deletes the account -- see parentAccount.purge.ts.
   deletionRequestedAt DateTime?
@@ -1203,6 +1210,53 @@ model PushSubscription {
   lastUsedAt DateTime?
 
   @@index([parentId])
+}
+
+/// A Pushwoosh-registered device. Replaces PushSubscription going forward; the two live side by
+/// side so grandfathered VAPID subscribers keep receiving reminders until they re-register.
+model PushDevice {
+  id              String   @id @default(uuid()) @db.Uuid
+  parentId        String   @db.Uuid
+  parent          Parent   @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  /// The Pushwoosh hwid: a stable device identifier the Web / Android / iOS SDKs mint client-side.
+  pushwooshHwid   String   @unique
+  platform        String
+  createdAt       DateTime @default(now())
+  lastSeenAt      DateTime?
+
+  @@index([parentId])
+}
+
+/// One row claims today's reminder for a ScheduleSlot (so a parent gets at most one ping for
+/// "Speech therapy, Tue 4pm" today, even if the 5-min cron fires three times in the grace window).
+model ScheduleSlotReminder {
+  id        String   @id @default(uuid()) @db.Uuid
+  slotId    String   @db.Uuid
+  forDate   DateTime @db.Date
+  sentAt    DateTime @default(now())
+
+  @@unique([slotId, forDate])
+}
+
+/// One row claims today's "did you log it?" nudge for a kid.
+model DailyLogNudge {
+  id        String   @id @default(uuid()) @db.Uuid
+  kidId     String   @db.Uuid
+  forDate   DateTime @db.Date
+  sentAt    DateTime @default(now())
+
+  @@unique([kidId, forDate])
+}
+
+/// One row per parent per week claims that Monday's digest.
+model WeeklyDigestSent {
+  id         String   @id @default(uuid()) @db.Uuid
+  parentId   String   @db.Uuid
+  parent     Parent   @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  weekStart  DateTime @db.Date
+  sentAt     DateTime @default(now())
+
+  @@unique([parentId, weekStart])
 }
 
 /// A ready-made picture schedule to start from: Pravnya's (tenantId null; the built-in ones have a

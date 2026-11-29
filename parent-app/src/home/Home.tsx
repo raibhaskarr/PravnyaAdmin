@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { UpdateCard, UpdatesView } from "../updates/Updates";
 import { IepPlanCard, IepPlansView } from "../iep/IepPlans";
-import { AccountSection, DeletionBanner } from "../account/Account";
+import { AccountSection, DeletionBanner, NotificationsCard } from "../account/Account";
 import { ChildrenSection } from "../account/Children";
 import { SessionRunner } from "../sessions/SessionRunner";
 import { TodaysSessionCard } from "../sessions/Sessions";
@@ -636,6 +636,7 @@ export function Home({ token, onSessionExpired, onSignOut, initialView = "home" 
           account={
             <div className="flex flex-col gap-6">
               <ChildrenSection token={token} kids={kids} onChanged={refetch} />
+              <NotificationsCard token={token} />
               <AccountSection
                 token={token}
                 name={profile.name}

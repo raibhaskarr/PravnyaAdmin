@@ -1,5 +1,6 @@
 import { Capacitor } from "@capacitor/core";
 import { api } from "../api/client";
+import { enablePushwoosh, pushwooshAppCode } from "./pushwoosh";
 
 // Schedule reminders as Web Push notifications. Works in Chrome/Edge/Firefox, and on iPhone/iPad
 // only once Pravnya is added to the Home Screen (Safari's rule). Not in the Android app (that
@@ -40,6 +41,12 @@ function keyBytes(base64url: string) {
 /** Asks permission, subscribes this browser and tells the server. Returns the new state. */
 export async function enablePush(token: string): Promise<PushState> {
   if (!supported()) return pushState();
+  // Prefer Pushwoosh when it's configured for this build; VAPID path is the fallback for
+  // grandfathered installs.
+  if (pushwooshAppCode()) {
+    const state = await enablePushwoosh(token);
+    return state === "on" || state === "blocked" ? state : "off";
+  }
   const { publicKey } = await api.pushKey(token);
   if (!publicKey) return "unsupported";
   const permission = await Notification.requestPermission();
