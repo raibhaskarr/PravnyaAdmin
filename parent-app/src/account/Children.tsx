@@ -38,7 +38,6 @@ export function ChildrenSection({ token, kids, onChanged }: { token: string; kid
             key={k.id}
             type="button"
             onClick={() => setEditing(k)}
-            aria-label={`Edit ${k.firstName}`}
             className="-mx-2 flex items-baseline justify-between gap-2 rounded-lg px-2 py-1.5 text-left transition hover:bg-[var(--pv-bg)]"
           >
             <span className="truncate text-[0.98rem] font-semibold text-[var(--pv-ink)]">
