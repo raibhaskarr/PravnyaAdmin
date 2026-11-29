@@ -55,8 +55,111 @@ export function DeletionBanner({ token, scheduledPurgeAt, onChanged }: { token: 
   );
 }
 
+function EditNameRow({ token, name, onChanged }: { token: string; name: string | null; onChanged: () => void }) {
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState(name ?? "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    const trimmed = value.trim();
+    if (!trimmed || trimmed === name) {
+      setEditing(false);
+      return;
+    }
+    setError("");
+    setBusy(true);
+    try {
+      await api.updateMyProfile(token, { name: trimmed });
+      onChanged();
+      setEditing(false);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Couldn't save. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (!editing) {
+    return (
+      <div className="flex items-center justify-between gap-3">
+        <p className="min-w-0 truncate text-sm text-[var(--pv-ink)]">Signed in as {name ?? "you"}</p>
+        <button type="button" onClick={() => { setValue(name ?? ""); setEditing(true); }} className="flex-shrink-0 text-[0.9rem] font-semibold text-[var(--pv-green-700)]">
+          Change name
+        </button>
+      </div>
+    );
+  }
+  return (
+    <form onSubmit={save} className="flex flex-col gap-2">
+      <TextField id="profileName" label="Your name" autoComplete="name" value={value} onChange={(e) => setValue(e.target.value)} />
+      {error ? <p className="text-sm text-red-600">{error}</p> : null}
+      <div className="flex gap-2">
+        <button type="submit" disabled={busy || !value.trim()} className="flex-1 rounded-2xl bg-[var(--pv-green-700)] px-4 py-2.5 text-[0.95rem] font-semibold text-white disabled:opacity-50">
+          {busy ? "Saving..." : "Save"}
+        </button>
+        <button type="button" onClick={() => { setEditing(false); setError(""); }} className="rounded-2xl border border-[var(--pv-border)] px-4 py-2.5 text-[0.95rem] font-semibold text-[var(--pv-ink-soft)]">
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function ChangePasswordBlock({ token }: { token: string }) {
+  const [open, setOpen] = useState(false);
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [done, setDone] = useState(false);
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    setError("");
+    setBusy(true);
+    try {
+      await api.changeMyPassword(token, { currentPassword: current, newPassword: next });
+      // The current token stays valid until its JWT exp (same as reset-password); no sign-out here.
+      setDone(true);
+      setCurrent("");
+      setNext("");
+      setTimeout(() => {
+        setDone(false);
+        setOpen(false);
+      }, 1200);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Couldn't change password. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (!open) {
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="text-left text-[0.98rem] font-semibold text-[var(--pv-green-700)]">
+        Change password
+      </button>
+    );
+  }
+  return (
+    <form onSubmit={save} className="flex flex-col gap-2 border-t border-[var(--pv-border)] pt-3">
+      <p className="font-semibold text-[var(--pv-ink)]">Change password</p>
+      <TextField id="currentPassword" label="Current password" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
+      <TextField id="newPassword" label="New password (8+ characters)" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />
+      {error ? <p className="text-sm text-red-600">{error}</p> : null}
+      {done ? <p className="text-sm font-semibold text-[var(--pv-green-700)]">Password changed.</p> : null}
+      <div className="flex gap-2">
+        <button type="submit" disabled={busy || !current || next.length < 8} className="flex-1 rounded-2xl bg-[var(--pv-green-700)] px-4 py-2.5 text-[0.95rem] font-semibold text-white disabled:opacity-50">
+          {busy ? "Changing..." : "Change password"}
+        </button>
+        <button type="button" onClick={() => { setOpen(false); setError(""); setCurrent(""); setNext(""); }} className="rounded-2xl border border-[var(--pv-border)] px-4 py-2.5 text-[0.95rem] font-semibold text-[var(--pv-ink-soft)]">
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
+
 /** "Your account" on the Profile tab: download my data, delete my account. */
-export function AccountSection({ token, email, scheduledPurgeAt, onChanged }: { token: string; email: string; scheduledPurgeAt: string | null; onChanged: () => void }) {
+export function AccountSection({ token, name, email, scheduledPurgeAt, onChanged }: { token: string; name: string | null; email: string; scheduledPurgeAt: string | null; onChanged: () => void }) {
   const [downloading, setDownloading] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [password, setPassword] = useState("");
@@ -98,7 +201,9 @@ export function AccountSection({ token, email, scheduledPurgeAt, onChanged }: { 
     <section id="account">
       <h2 className="mb-2 text-[0.78rem] font-bold uppercase tracking-wide text-[var(--pv-ink-faint)]">Your account</h2>
       <div className="flex flex-col gap-3 rounded-2xl border border-[var(--pv-border)] bg-[var(--pv-surface)] px-4 py-4">
-        <p className="text-sm text-[var(--pv-ink-faint)]">Signed in as {email}</p>
+        <EditNameRow token={token} name={name} onChanged={onChanged} />
+        <p className="text-xs text-[var(--pv-ink-faint)]">{email}</p>
+        <ChangePasswordBlock token={token} />
         <button type="button" onClick={download} disabled={downloading} className="text-left text-[0.98rem] font-semibold text-[var(--pv-green-700)]">
           {downloading ? "Preparing your data..." : "Download my data"}
         </button>

@@ -175,14 +175,32 @@ describe("parent kids", () => {
       assert.deepEqual(res.body.selfReportedTherapies, []);
     });
 
+    test("name and dob are patchable from the Account screen", async () => {
+      const w = await world();
+      const kid = await makeKid(w.tenant.id, w.a.parent.id, { firstName: "Alex", lastName: "R" });
+      const name = await api().patch(`/api/parent-kids/${kid.id}`).set(bearer(w.a.token)).send({ firstName: "Alexa", lastName: "Roy" });
+      assert.equal(name.status, 200);
+      assert.equal(name.body.firstName, "Alexa");
+      assert.equal(name.body.lastName, "Roy");
+      const dob = await api().patch(`/api/parent-kids/${kid.id}`).set(bearer(w.a.token)).send({ dob: "2019-05-01T00:00:00.000Z" });
+      assert.equal(dob.status, 200);
+      assert.equal(new Date(dob.body.dob).toISOString().slice(0, 10), "2019-05-01");
+      // A single-word rename leaves the other fields alone.
+      assert.equal(dob.body.firstName, "Alexa");
+      const empty = await api().patch(`/api/parent-kids/${kid.id}`).set(bearer(w.a.token)).send({ lastName: "" });
+      assert.equal(empty.status, 200, "an empty lastName is allowed -- single-word names (common in India) keep the convention from onboarding");
+    });
+
     const badBodies: [string, object][] = [
       ["empty body", {}],
-      ["only unknown fields", { firstName: "Renamed" }],
       ["more than 20 therapies", { selfReportedTherapies: Array.from({ length: 21 }, (_, i) => `T${i}`) }],
       ["an empty therapy", { selfReportedTherapies: [""] }],
       ["more than 7 schedule days", { selfReportedScheduleDays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun", "Mon"] }],
       ["schedule days not an array", { selfReportedScheduleDays: "Mon" }],
-      ["empty gender", { gender: "" }]
+      ["empty gender", { gender: "" }],
+      ["whitespace-only firstName", { firstName: "   " }],
+      ["too-long firstName", { firstName: "x".repeat(101) }],
+      ["malformed dob", { dob: "not-a-date" }]
     ];
     for (const [name, body] of badBodies) {
       test(`400 for ${name}; kid unchanged`, async () => {

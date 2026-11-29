@@ -25,7 +25,23 @@ export const resetPasswordSchema = z.object({
   newPassword: z.string().min(8).max(200)
 });
 
+// Signed-in profile edits from the Account screen. Name only for now; email change is a bigger
+// surface (needs a verification-code round-trip on the new address) and is still a follow-up.
+export const updateParentMeSchema = z.object({
+  name: z.string().trim().min(1).max(200)
+});
+
+// Signed-in password change: the user types their current password as a second factor against
+// a hijacked session, then the new one. Mirrors resetPassword()'s min length so the rules the
+// parent sees in the UI stay the same.
+export const changeParentPasswordSchema = z.object({
+  currentPassword: z.string().min(1),
+  newPassword: z.string().min(8).max(200)
+});
+
 export type SendVerificationCodeInput = z.infer<typeof sendVerificationCodeSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+export type UpdateParentMeInput = z.infer<typeof updateParentMeSchema>;
+export type ChangeParentPasswordInput = z.infer<typeof changeParentPasswordSchema>;

@@ -4,7 +4,7 @@ import { env } from "../../config/env";
 import { signParentToken } from "../../common/middleware/parentAuth";
 import { AppError } from "../../common/errors/AppError";
 import { invitationEmailService } from "../therapist-invitations/invitationEmail.service";
-import { LoginInput, RegisterInput, ResetPasswordInput, SendVerificationCodeInput } from "./parentAuth.schemas";
+import { ChangeParentPasswordInput, LoginInput, RegisterInput, ResetPasswordInput, SendVerificationCodeInput, UpdateParentMeInput } from "./parentAuth.schemas";
 
 const CODE_TTL_MS = 10 * 60 * 1000;
 
@@ -132,5 +132,26 @@ export const parentAuthService = {
     // A token can outlive its account (deleted after the grace period): treat it as signed out.
     if (!parent) throw new AppError(401, "UNAUTHORIZED", "This account no longer exists");
     return { ...parentPublicShape(parent), scheduledPurgeAt: parent.scheduledPurgeAt, kids: parent.kids };
+  },
+
+  async updateMe(parentId: string, input: UpdateParentMeInput) {
+    const parent = await prisma.parent.update({ where: { id: parentId }, data: { displayName: input.name } });
+    return parentPublicShape(parent);
+  },
+
+  // Signed-in change: the caller must know the current password (ties the request to a real human
+  // at the keyboard, not just a stolen session cookie). On success we issue a fresh token -- the
+  // old one still works until its JWT exp, same as resetPassword(), but the UI switches over so
+  // any logged-out tab's refresh picks up the new credentials.
+  async changePassword(parentId: string, input: ChangeParentPasswordInput) {
+    const parent = await prisma.parent.findUnique({ where: { id: parentId } });
+    if (!parent || !parent.passwordHash) throw new AppError(401, "UNAUTHORIZED", "Sign in again to change your password");
+    const valid = await bcrypt.compare(input.currentPassword, parent.passwordHash);
+    if (!valid) throw new AppError(400, "INVALID_CURRENT_PASSWORD", "Your current password is incorrect");
+
+    const passwordHash = await bcrypt.hash(input.newPassword, env.BCRYPT_SALT_ROUNDS);
+    const updated = await prisma.parent.update({ where: { id: parent.id }, data: { passwordHash } });
+    const token = signParentToken(updated.id);
+    return { token, parent: parentPublicShape(updated) };
   }
 };

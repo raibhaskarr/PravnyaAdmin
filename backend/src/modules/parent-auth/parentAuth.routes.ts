@@ -2,7 +2,14 @@ import { Router } from "express";
 import { asyncHandler } from "../../common/middleware/asyncHandler";
 import { validateRequest } from "../../common/middleware/validateRequest";
 import { requireParentAuth } from "../../common/middleware/parentAuth";
-import { loginSchema, registerSchema, resetPasswordSchema, sendVerificationCodeSchema } from "./parentAuth.schemas";
+import {
+  changeParentPasswordSchema,
+  loginSchema,
+  registerSchema,
+  resetPasswordSchema,
+  sendVerificationCodeSchema,
+  updateParentMeSchema
+} from "./parentAuth.schemas";
 import { parentAuthService } from "./parentAuth.service";
 
 export const parentAuthRoutes = Router();
@@ -47,5 +54,23 @@ parentAuthRoutes.get(
   requireParentAuth,
   asyncHandler(async (req, res) => {
     res.json(await parentAuthService.me(req.parent!.id));
+  })
+);
+
+parentAuthRoutes.patch(
+  "/me",
+  requireParentAuth,
+  validateRequest({ body: updateParentMeSchema }),
+  asyncHandler(async (req, res) => {
+    res.json(await parentAuthService.updateMe(req.parent!.id, req.body));
+  })
+);
+
+parentAuthRoutes.post(
+  "/change-password",
+  requireParentAuth,
+  validateRequest({ body: changeParentPasswordSchema }),
+  asyncHandler(async (req, res) => {
+    res.json(await parentAuthService.changePassword(req.parent!.id, req.body));
   })
 );

@@ -275,3 +275,97 @@ describe("parent auth: validation and edge cases", () => {
     }
   );
 });
+
+describe("parent profile and password changes (signed-in)", () => {
+  beforeEach(resetDb);
+  after(disconnectDb);
+
+  async function signedUp() {
+    const { parent, token } = await makeParent({ name: "Old Name" });
+    return { parent, token };
+  }
+
+  test("PATCH /me changes the display name and reflects in /me", async () => {
+    const { parent, token } = await signedUp();
+    const res = await api().patch("/api/parent-auth/me").set(bearer(token)).send({ name: "  New Name  " });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.name, "New Name");
+    const me = await api().get("/api/parent-auth/me").set(bearer(token));
+    assert.equal(me.body.name, "New Name");
+    const row = await prisma.parent.findUniqueOrThrow({ where: { id: parent.id } });
+    assert.equal(row.displayName, "New Name");
+  });
+
+  const badProfileBodies: [string, object][] = [
+    ["missing name", {}],
+    ["empty name", { name: "" }],
+    ["whitespace-only name", { name: "   " }],
+    ["too long", { name: "x".repeat(201) }]
+  ];
+  for (const [label, body] of badProfileBodies) {
+    test(`PATCH /me 400 for ${label}; name unchanged`, async () => {
+      const { parent, token } = await signedUp();
+      assert.equal((await api().patch("/api/parent-auth/me").set(bearer(token)).send(body)).status, 400);
+      const row = await prisma.parent.findUniqueOrThrow({ where: { id: parent.id } });
+      assert.equal(row.displayName, "Old Name");
+    });
+  }
+
+  test("PATCH /me needs a parent token", async () => {
+    const tenant = await makeTenant();
+    const { token: staff } = await makeUser("TENANT_ADMIN", tenant.id);
+    assert.equal((await api().patch("/api/parent-auth/me").send({ name: "x" })).status, 401);
+    assert.equal((await api().patch("/api/parent-auth/me").set(bearer(staff)).send({ name: "x" })).status, 401);
+  });
+
+  test("change-password: current + new -> new password works, old one is refused, response has a fresh token", async () => {
+    const { parent, token } = await signedUp();
+    const res = await api()
+      .post("/api/parent-auth/change-password")
+      .set(bearer(token))
+      .send({ currentPassword: TEST_PASSWORD, newPassword: "Brand-new-pass-456" });
+    assert.equal(res.status, 200);
+    assert.ok(res.body.token, "a fresh token is returned");
+    assert.equal(res.body.parent.email, parent.email);
+
+    // Old password: refused.
+    const oldLogin = await api().post("/api/parent-auth/login").send({ email: parent.email, password: TEST_PASSWORD });
+    assert.equal(oldLogin.status, 401);
+    // New password: works.
+    const newLogin = await api().post("/api/parent-auth/login").send({ email: parent.email, password: "Brand-new-pass-456" });
+    assert.equal(newLogin.status, 200);
+  });
+
+  test("change-password: wrong current password -> 400; the stored hash doesn't change", async () => {
+    const { parent, token } = await signedUp();
+    const before = await prisma.parent.findUniqueOrThrow({ where: { id: parent.id } });
+    const res = await api()
+      .post("/api/parent-auth/change-password")
+      .set(bearer(token))
+      .send({ currentPassword: "not-the-password", newPassword: "Brand-new-pass-456" });
+    assert.equal(res.status, 400);
+    assert.equal(res.body.error.code, "INVALID_CURRENT_PASSWORD");
+    const after = await prisma.parent.findUniqueOrThrow({ where: { id: parent.id } });
+    assert.equal(after.passwordHash, before.passwordHash);
+  });
+
+  const badPwBodies: [string, object][] = [
+    ["missing current", { newPassword: "Brand-new-pass-456" }],
+    ["missing new", { currentPassword: TEST_PASSWORD }],
+    ["new too short", { currentPassword: TEST_PASSWORD, newPassword: "short" }],
+    ["new too long", { currentPassword: TEST_PASSWORD, newPassword: "x".repeat(201) }]
+  ];
+  for (const [label, body] of badPwBodies) {
+    test(`change-password 400 for ${label}`, async () => {
+      const { token } = await signedUp();
+      assert.equal((await api().post("/api/parent-auth/change-password").set(bearer(token)).send(body)).status, 400);
+    });
+  }
+
+  test("change-password needs a parent token", async () => {
+    const tenant = await makeTenant();
+    const { token: staff } = await makeUser("TENANT_ADMIN", tenant.id);
+    assert.equal((await api().post("/api/parent-auth/change-password").send({ currentPassword: "x", newPassword: "Strong-pass-123" })).status, 401);
+    assert.equal((await api().post("/api/parent-auth/change-password").set(bearer(staff)).send({ currentPassword: "x", newPassword: "Strong-pass-123" })).status, 401);
+  });
+});
