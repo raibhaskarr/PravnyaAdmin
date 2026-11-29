@@ -22,7 +22,7 @@ describe("<AccountSection /> name + password", () => {
   test("Edit name saves the trimmed value and refreshes", async () => {
     mockApi.updateMyProfile.mockResolvedValue({} as never);
     const { user, onChanged } = renderAccount();
-    await user.click(screen.getByRole("button", { name: "Edit name" }));
+    await user.click(screen.getByRole("button", { name: "Change name" }));
     const field = screen.getByLabelText("Your name");
     await user.clear(field);
     await user.type(field, "  New Name  ");
@@ -33,7 +33,7 @@ describe("<AccountSection /> name + password", () => {
 
   test("Edit name: Cancel discards and shows the original row again", async () => {
     const { user } = renderAccount();
-    await user.click(screen.getByRole("button", { name: "Edit name" }));
+    await user.click(screen.getByRole("button", { name: "Change name" }));
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     expect(screen.getByText(/Signed in as Old Name/)).toBeInTheDocument();
     expect(mockApi.updateMyProfile).not.toHaveBeenCalled();

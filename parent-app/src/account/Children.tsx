@@ -38,6 +38,7 @@ export function ChildrenSection({ token, kids, onChanged }: { token: string; kid
             key={k.id}
             type="button"
             onClick={() => setEditing(k)}
+            aria-label={`Edit ${k.firstName}`}
             className="-mx-2 flex items-baseline justify-between gap-2 rounded-lg px-2 py-1.5 text-left transition hover:bg-[var(--pv-bg)]"
           >
             <span className="truncate text-[0.98rem] font-semibold text-[var(--pv-ink)]">
@@ -46,7 +47,7 @@ export function ChildrenSection({ token, kids, onChanged }: { token: string; kid
             </span>
             <span className="flex flex-shrink-0 items-baseline gap-2 text-xs text-[var(--pv-ink-faint)]">
               {k.dob ? <span>Born {formatDob(k.dob)}</span> : null}
-              <span className="font-semibold text-[var(--pv-green-700)]">Edit</span>
+              <span aria-hidden="true" className="font-semibold text-[var(--pv-green-700)]">›</span>
             </span>
           </button>
         ))}

@@ -84,7 +84,7 @@ function EditNameRow({ token, name, onChanged }: { token: string; name: string |
       <div className="flex items-center justify-between gap-3">
         <p className="min-w-0 truncate text-sm text-[var(--pv-ink)]">Signed in as {name ?? "you"}</p>
         <button type="button" onClick={() => { setValue(name ?? ""); setEditing(true); }} className="flex-shrink-0 text-[0.9rem] font-semibold text-[var(--pv-green-700)]">
-          Edit name
+          Change name
         </button>
       </div>
     );
