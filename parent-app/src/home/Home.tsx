@@ -23,6 +23,7 @@ import { LogSession } from "../log/LogSession";
 import { Profile } from "../profile/Profile";
 import { buildFeed, FeedCard } from "./feed";
 import { computeNudge, NudgeCard } from "./nudges";
+import { SaveForTherapistModal } from "../companion/SaveForTherapist";
 import { computeOpener, OpenerCard } from "./opener";
 
 type Kid = NonNullable<ParentProfile["kids"]>[number];
@@ -114,7 +115,7 @@ function KidSwitcher({
 // right-aligned style so a genuine conversation reads clearly top-to-bottom, same visual grammar
 // as any messaging app. Assistant replies reuse the same 🤖 Pravnya card look as everything else
 // on Home (feed items, the nudge) rather than inventing a third style.
-function ThreadMessage({ message }: { message: CompanionMessage }) {
+function ThreadMessage({ message, previousParentText, onSaveForTherapist }: { message: CompanionMessage; previousParentText?: string; onSaveForTherapist?: (question: string, context: string) => void }) {
   if (message.role === "PARENT") {
     return (
       <div className="flex justify-end">
@@ -129,6 +130,15 @@ function ThreadMessage({ message }: { message: CompanionMessage }) {
         <span className="text-sm font-medium text-[var(--pv-ink-faint)]">Pravnya</span>
       </div>
       <p className="text-[0.98rem] leading-relaxed text-[var(--pv-ink)]">{message.content}</p>
+      {previousParentText && onSaveForTherapist ? (
+        <button
+          type="button"
+          onClick={() => onSaveForTherapist(previousParentText, message.content)}
+          className="mt-2 text-xs font-semibold text-[var(--pv-green-700)] hover:underline"
+        >
+          Save for my therapist
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -173,6 +183,7 @@ export function Home({ token, onSessionExpired, onSignOut, initialView = "home" 
   // The real conversation thread, separate from the digest feed above -- persisted server-side
   // (companion.service.ts), fetched fresh whenever the kid changes.
   const [thread, setThread] = useState<CompanionMessage[]>([]);
+  const [saveForTherapist, setSaveForTherapist] = useState<{ question: string; context: string } | null>(null);
   const [composerText, setComposerText] = useState("");
   const [sending, setSending] = useState(false);
   // Carries what was typed into the composer across the LogSession navigation when the companion
@@ -690,9 +701,18 @@ export function Home({ token, onSessionExpired, onSignOut, initialView = "home" 
             </div>
           ) : null}
 
-          {thread.map((message) => (
-            <ThreadMessage key={message.id} message={message} />
-          ))}
+          {thread.map((message, i) => {
+            const prev = i > 0 ? thread[i - 1] : null;
+            const prevParentText = message.role === "ASSISTANT" && prev?.role === "PARENT" ? prev.content : undefined;
+            return (
+              <ThreadMessage
+                key={message.id}
+                message={message}
+                previousParentText={prevParentText}
+                onSaveForTherapist={kid ? (q, c) => setSaveForTherapist({ question: q, context: c }) : undefined}
+              />
+            );
+          })}
 
           {/* Home opens scrolled to the bottom, so an unread update sits here, right above the composer. */}
           {latestUpdate && !latestUpdate.readAt ? <UpdateCard update={latestUpdate} onOpen={() => setView("updates")} /> : null}
@@ -771,6 +791,16 @@ export function Home({ token, onSessionExpired, onSignOut, initialView = "home" 
           </button>
         ))}
       </nav>
+      {saveForTherapist && kid ? (
+        <SaveForTherapistModal
+          token={token}
+          kidId={kid.id}
+          question={saveForTherapist.question}
+          context={saveForTherapist.context}
+          onSaved={() => setSaveForTherapist(null)}
+          onCancel={() => setSaveForTherapist(null)}
+        />
+      ) : null}
     </div>
   );
 }

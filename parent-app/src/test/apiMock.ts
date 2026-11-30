@@ -11,7 +11,9 @@ import type * as Client from "../api/client";
  */
 export async function mockedClient(importOriginal: <T>() => Promise<T>): Promise<typeof Client> {
   const actual = await importOriginal<typeof Client>();
-  const api = Object.fromEntries(Object.keys(actual.api).map((k) => [k, vi.fn()])) as unknown as typeof actual.api;
+  // Default every method to a resolved(undefined) promise so a component that fires an api call
+  // without the test setting an explicit return still gets a thenable back (not undefined).
+  const api = Object.fromEntries(Object.keys(actual.api).map((k) => [k, vi.fn().mockResolvedValue(undefined)])) as unknown as typeof actual.api;
   return { ...actual, api };
 }
 
