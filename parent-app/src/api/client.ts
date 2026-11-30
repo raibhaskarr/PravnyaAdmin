@@ -664,6 +664,15 @@ export const api = {
   pushSubscribe(token: string, sub: { endpoint: string; keys: { p256dh: string; auth: string } }) {
     return request<void>("/parent-push/subscriptions", { token, method: "POST", body: sub });
   },
+  registerPushDevice(token: string, body: { hwid: string; platform: "web" | "android" | "ios" }) {
+    return request<void>("/parent-push/devices", { token, method: "POST", body });
+  },
+  getNotificationPrefs(token: string) {
+    return request<{ notifyTherapySlots: boolean; notifyLogNudge: boolean; notifyWeeklyDigest: boolean }>("/parent-push/prefs", { token });
+  },
+  updateNotificationPrefs(token: string, body: { notifyTherapySlots?: boolean; notifyLogNudge?: boolean; notifyWeeklyDigest?: boolean }) {
+    return request<{ notifyTherapySlots: boolean; notifyLogNudge: boolean; notifyWeeklyDigest: boolean }>("/parent-push/prefs", { token, method: "PATCH", body });
+  },
   listSessions(token: string, kidId: string) {
     return request<HomeSessionSummary[]>(`/parent-kids/${kidId}/sessions`, { token });
   },

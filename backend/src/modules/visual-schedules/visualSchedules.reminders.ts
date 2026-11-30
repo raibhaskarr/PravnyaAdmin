@@ -1,6 +1,7 @@
 import { prisma } from "../../config/prisma";
 import { env } from "../../config/env";
 import { pushService } from "../push/push.service";
+import { pushwooshService } from "../push/pushwoosh.service";
 import { effectiveTiming, inIndia, LEARN_FROM_DAYS, reminderDue } from "./visualSchedules.timing";
 
 // Every few minutes: for each published schedule with reminders on, whose family has a device
@@ -9,7 +10,11 @@ import { effectiveTiming, inIndia, LEARN_FROM_DAYS, reminderDue } from "./visual
 export async function runScheduleReminders(now = new Date()) {
   const since = new Date(now.getTime() - LEARN_FROM_DAYS * 86_400_000);
   const schedules = await prisma.visualSchedule.findMany({
-    where: { status: "ACTIVE", remind: true, kid: { parent: { pushSubscriptions: { some: {} } } } },
+    where: {
+      status: "ACTIVE",
+      remind: true,
+      kid: { parent: { OR: [{ pushSubscriptions: { some: {} } }, { pushDevices: { some: {} } }] } }
+    },
     select: {
       id: true,
       title: true,
@@ -44,7 +49,10 @@ export async function runScheduleReminders(now = new Date()) {
 let timer: NodeJS.Timeout | null = null;
 
 export function startScheduleReminders() {
-  if (timer || env.NODE_ENV === "test" || !env.SCHEDULE_REMINDERS_ENABLED || !pushService.publicKey()) return;
+  // Boot the loop when EITHER push path is configured -- legacy VAPID or new Pushwoosh. If neither
+  // is configured the loop is a pure-storage no-op anyway, so the real guard is the env toggle.
+  if (timer || env.NODE_ENV === "test" || !env.SCHEDULE_REMINDERS_ENABLED) return;
+  if (!pushService.publicKey() && !pushwooshService.configured()) return;
   const run = () => void runScheduleReminders().catch((e) => console.error("[schedule reminders] run failed:", e instanceof Error ? e.message : e));
   timer = setInterval(run, 5 * 60_000);
   timer.unref();

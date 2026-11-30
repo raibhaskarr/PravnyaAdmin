@@ -1,8 +1,9 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { api, apiUrl, ApiError } from "../api/client";
 import { PrimaryButton, StepHeading, TextField } from "../onboarding/components";
 import { AuthShell } from "../auth/AuthShell";
 import { useLanguage, type Lang } from "../i18n/context";
+import { enablePush, pushState, type PushState } from "../schedules/push";
 
 function day(d: string) {
   return new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
@@ -195,6 +196,76 @@ function LanguagePickerRow({ token }: { token: string }) {
       </div>
       <p className="text-xs text-[var(--pv-ink-faint)]">{t("account.languageHint")}</p>
     </div>
+  );
+}
+
+export function NotificationsCard({ token }: { token: string }) {
+  const [state, setState] = useState<PushState | null>(null);
+  const [prefs, setPrefs] = useState<{ notifyTherapySlots: boolean; notifyLogNudge: boolean; notifyWeeklyDigest: boolean } | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    void pushState().then(setState).catch(() => setState("unsupported"));
+    void api.getNotificationPrefs(token).then(setPrefs).catch(() => undefined);
+  }, [token]);
+
+  async function turnOn() {
+    setBusy(true);
+    try {
+      setState(await enablePush(token));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function toggle(key: "notifyTherapySlots" | "notifyLogNudge" | "notifyWeeklyDigest") {
+    if (!prefs) return;
+    const next = { ...prefs, [key]: !prefs[key] };
+    setPrefs(next);
+    try {
+      const saved = await api.updateNotificationPrefs(token, { [key]: next[key] });
+      setPrefs(saved);
+    } catch {
+      // Revert on failure so the UI stays honest.
+      setPrefs(prefs);
+    }
+  }
+
+  return (
+    <section>
+      <h2 className="mb-2 text-[0.78rem] font-bold uppercase tracking-wide text-[var(--pv-ink-faint)]">Notifications</h2>
+      <div className="flex flex-col gap-3 rounded-2xl border border-[var(--pv-border)] bg-[var(--pv-surface)] px-4 py-4">
+        {state === "on" ? (
+          <p className="text-sm text-[var(--pv-ink-soft)]">Notifications on for this device.</p>
+        ) : state === "blocked" ? (
+          <p className="text-sm text-red-700">Notifications are blocked. Allow them in your browser's site settings.</p>
+        ) : state === "needs-home-screen" ? (
+          <p className="text-sm text-[var(--pv-ink-soft)]">On iPhone / iPad, add Pravnya to the Home Screen first: tap Share, then Add to Home Screen.</p>
+        ) : state === "unsupported" ? (
+          <p className="text-sm text-[var(--pv-ink-soft)]">This browser doesn't support push notifications.</p>
+        ) : (
+          <button type="button" onClick={turnOn} disabled={busy} className="self-start rounded-2xl bg-[var(--pv-green-700)] px-4 py-2.5 text-[0.95rem] font-semibold text-white disabled:opacity-50">
+            {busy ? "Turning on..." : "Turn on notifications"}
+          </button>
+        )}
+
+        {prefs ? (
+          <div className="flex flex-col gap-2">
+            <PrefRow label="Reminders before therapy" checked={prefs.notifyTherapySlots} onChange={() => toggle("notifyTherapySlots")} />
+            <PrefRow label="Nudge to log the session" checked={prefs.notifyLogNudge} onChange={() => toggle("notifyLogNudge")} />
+            <PrefRow label="Weekly digest email" checked={prefs.notifyWeeklyDigest} onChange={() => toggle("notifyWeeklyDigest")} />
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+function PrefRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: () => void }) {
+  return (
+    <label className="flex items-center justify-between gap-3 text-sm text-[var(--pv-ink)]">
+      <span>{label}</span>
+      <input type="checkbox" checked={checked} onChange={onChange} className="h-5 w-5 accent-[var(--pv-green-700)]" />
+    </label>
   );
 }
 
