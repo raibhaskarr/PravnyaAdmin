@@ -171,6 +171,8 @@ export type ParentProfile = {
   id: string;
   email: string;
   name: string | null;
+  /** "en" or "hi": the UI language, and the language Pravnya replies in. */
+  languagePref?: "en" | "hi";
   /** Set while the account is waiting to be deleted (30 days after the parent asked). */
   scheduledPurgeAt?: string | null;
   kids?: {
@@ -486,8 +488,8 @@ export const api = {
       selfReportedScheduleDays: string[];
     }>(`/parent-kids/${kidId}`, { token, method: "PATCH", body: input });
   },
-  updateMyProfile(token: string, input: { name: string }) {
-    return request<{ id: string; email: string; name: string | null }>("/parent-auth/me", {
+  updateMyProfile(token: string, input: { name?: string; languagePref?: "en" | "hi" }) {
+    return request<{ id: string; email: string; name: string | null; languagePref: "en" | "hi" }>("/parent-auth/me", {
       token,
       method: "PATCH",
       body: input

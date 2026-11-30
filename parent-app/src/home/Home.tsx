@@ -21,6 +21,7 @@ import { IepUpload } from "../goals/IepUpload";
 import { Growth } from "../growth/Growth";
 import { LogSession } from "../log/LogSession";
 import { Profile } from "../profile/Profile";
+import { useLanguage } from "../i18n/context";
 import { buildFeed, FeedCard } from "./feed";
 import { computeNudge, NudgeCard } from "./nudges";
 import { SaveForTherapistModal } from "../companion/SaveForTherapist";
@@ -29,12 +30,14 @@ import { computeOpener, OpenerCard } from "./opener";
 type Kid = NonNullable<ParentProfile["kids"]>[number];
 type View = "home" | "goals" | "growth" | "activities" | "logSession" | "profile" | "iepUpload" | "updates" | "iepPlans" | "session" | "visualSchedule" | "makeSchedule" | "editSchedule" | "aac" | "aacEdit" | "aacSetup";
 
+import type { TranslationKey } from "../i18n/en";
+
 const TABS = [
-  { id: "home" as const, label: "Home", icon: "🏠", enabled: true },
-  { id: "growth" as const, label: "Growth", icon: "📈", enabled: true },
-  { id: "activities" as const, label: "Activities", icon: "🧩", enabled: true },
-  { id: "goals" as const, label: "Goals", icon: "🎯", enabled: true },
-  { id: "profile" as const, label: "Profile", icon: "🗂️", enabled: true }
+  { id: "home" as const, labelKey: "nav.home" as TranslationKey, icon: "🏠", enabled: true },
+  { id: "growth" as const, labelKey: "nav.growth" as TranslationKey, icon: "📈", enabled: true },
+  { id: "activities" as const, labelKey: "nav.activities" as TranslationKey, icon: "🧩", enabled: true },
+  { id: "goals" as const, labelKey: "nav.goals" as TranslationKey, icon: "🎯", enabled: true },
+  { id: "profile" as const, labelKey: "nav.profile" as TranslationKey, icon: "🗂️", enabled: true }
 ];
 
 function TabIcon({ tab }: { tab: (typeof TABS)[number] }) {
@@ -46,13 +49,14 @@ function TabIcon({ tab }: { tab: (typeof TABS)[number] }) {
 }
 
 function NavLabel({ tab, active }: { tab: (typeof TABS)[number]; active: boolean }) {
+  const { t } = useLanguage();
   return (
     <span
       className={`text-xs ${
         active ? "font-semibold text-[var(--pv-green-700)]" : tab.enabled ? "font-medium text-[var(--pv-ink-soft)]" : "font-medium text-[var(--pv-ink-faint)]"
       }`}
     >
-      {tab.label}
+      {t(tab.labelKey)}
       {!tab.enabled ? " · Soon" : ""}
     </span>
   );
@@ -144,6 +148,7 @@ function ThreadMessage({ message, previousParentText, onSaveForTherapist }: { me
 }
 
 export function Home({ token, onSessionExpired, onSignOut, initialView = "home" }: { token: string; onSessionExpired: () => void; onSignOut: () => void; initialView?: "home" | "profile" }) {
+  const { setLang } = useLanguage();
   const [profile, setProfile] = useState<ParentProfile | null>(null);
   const [error, setError] = useState("");
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
@@ -196,7 +201,12 @@ export function Home({ token, onSessionExpired, onSignOut, initialView = "home" 
   function refetch() {
     return api
       .me(token)
-      .then(setProfile)
+      .then((p) => {
+        setProfile(p);
+        // The server is the source of truth once we're signed in -- localStorage was only a
+        // fallback for the first paint before /me returned.
+        if (p.languagePref === "hi" || p.languagePref === "en") setLang(p.languagePref);
+      })
       .catch((err) => {
         if (err instanceof ApiError && err.status === 401) onSessionExpired();
         else setError("Couldn't load your home. Try again.");

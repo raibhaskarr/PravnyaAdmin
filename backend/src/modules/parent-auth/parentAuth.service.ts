@@ -15,8 +15,8 @@ function generateCode(): string {
   return Math.floor(100000 + Math.random() * 900000).toString();
 }
 
-function parentPublicShape(parent: { id: string; email: string; displayName: string | null }) {
-  return { id: parent.id, email: parent.email, name: parent.displayName };
+function parentPublicShape(parent: { id: string; email: string; displayName: string | null; languagePref: string }) {
+  return { id: parent.id, email: parent.email, name: parent.displayName, languagePref: parent.languagePref };
 }
 
 // Shared by register() and resetPassword() -- both need "prove you own this inbox" as a
@@ -135,7 +135,13 @@ export const parentAuthService = {
   },
 
   async updateMe(parentId: string, input: UpdateParentMeInput) {
-    const parent = await prisma.parent.update({ where: { id: parentId }, data: { displayName: input.name } });
+    const parent = await prisma.parent.update({
+      where: { id: parentId },
+      data: {
+        ...(input.name !== undefined ? { displayName: input.name } : {}),
+        ...(input.languagePref !== undefined ? { languagePref: input.languagePref } : {})
+      }
+    });
     return parentPublicShape(parent);
   },
 

@@ -430,6 +430,9 @@ model Parent {
   passwordHash    String?
   emailVerifiedAt DateTime?
   displayName     String?
+  /// "en" or "hi". UI language + the language Pravnya replies in. Default "en"; parents can
+  /// change it from Profile -> Account.
+  languagePref    String   @default("en")
   /// The tenant whose admin first created this parent record -- never changes on reuse (see
   /// findOrCreateParent). Exists purely for visibility: a parent with zero kids yet (created via
   /// the standalone "Add parent" flow, no first kid) isn't discoverable through kidVisibilityFilter

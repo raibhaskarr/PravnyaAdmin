@@ -63,6 +63,7 @@ export const companionService = {
   async sendMessage(parentId: string, kidId: string, text: string): Promise<CompanionResponse> {
     const kid = await assertOwnsKid(parentId, kidId);
     const kidRecord = await prisma.kid.findUniqueOrThrow({ where: { id: kidId }, select: { firstName: true } });
+    const parent = await prisma.parent.findUniqueOrThrow({ where: { id: parentId }, select: { languagePref: true } });
 
     await prisma.companionMessage.create({ data: { kidId, role: "PARENT", content: text } });
 
@@ -78,10 +79,18 @@ export const companionService = {
         ? `${kidRecord.firstName}'s active goals:\n` + goals.map((g) => `- ${g.title} (${g.canonicalSkill.domain.name} > ${g.canonicalSkill.name})`).join("\n")
         : `${kidRecord.firstName} has no active goals logged yet.`;
 
+    // Only the natural-language reply changes language -- the JSON envelope (intent, reply) stays
+    // as specified. Added at the end so it layers on top of the hard boundary rules rather than
+    // being swallowed by the rest of the instructions.
+    const systemPrompt =
+      parent.languagePref === "hi"
+        ? `${SYSTEM_PROMPT}\n\nWrite the "reply" field in Hindi (Devanagari script). Keep the JSON keys ("intent", "reply") in English exactly as specified.`
+        : SYSTEM_PROMPT;
+
     const result = await orchestrator.executeStructured({
       name: "pravnyaadmin.companion-message",
       request: {
-        systemPrompt: SYSTEM_PROMPT,
+        systemPrompt,
         messages: [{ role: "user", content: [{ type: "text", text: `${kidRecord.firstName}'s parent wrote:\n"${text}"\n\n${goalsBlock}` }] }],
         executionContext: createExecutionContext({ productId: "pravnyaadmin", tenantId: kid.tenantId, featureId: "companion-message" })
       },

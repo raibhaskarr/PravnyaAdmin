@@ -154,7 +154,8 @@ describe("parent auth: validation and edge cases", () => {
     const ok = await register(code);
     assert.equal(ok.status, 201);
     assert.deepEqual(Object.keys(ok.body).sort(), ["parent", "token"]);
-    assert.deepEqual(Object.keys(ok.body.parent).sort(), ["email", "id", "name"]);
+    assert.deepEqual(Object.keys(ok.body.parent).sort(), ["email", "id", "languagePref", "name"]);
+    assert.equal(ok.body.parent.languagePref, "en");
     assert.equal(ok.body.parent.name, "New Parent");
     assert.ok(!JSON.stringify(ok.body).includes("passwordHash"));
   });
@@ -194,7 +195,7 @@ describe("parent auth: validation and edge cases", () => {
     const { parent } = await makeParent({ name: "Shape Parent" });
     const res = await api().post("/api/parent-auth/login").send({ email: parent.email, password: TEST_PASSWORD });
     assert.equal(res.status, 200);
-    assert.deepEqual(res.body.parent, { id: parent.id, email: parent.email, name: "Shape Parent" });
+    assert.deepEqual(res.body.parent, { id: parent.id, email: parent.email, name: "Shape Parent", languagePref: "en" });
     assert.ok(res.body.token);
   });
 
@@ -296,8 +297,27 @@ describe("parent profile and password changes (signed-in)", () => {
     assert.equal(row.displayName, "New Name");
   });
 
+  test("PATCH /me changes languagePref; me() reflects it; default is 'en'", async () => {
+    const { parent, token } = await signedUp();
+    const me = await api().get("/api/parent-auth/me").set(bearer(token));
+    assert.equal(me.body.languagePref, "en");
+
+    const res = await api().patch("/api/parent-auth/me").set(bearer(token)).send({ languagePref: "hi" });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.languagePref, "hi");
+    assert.equal(res.body.name, "Old Name", "name stays unchanged when only languagePref is sent");
+
+    const row = await prisma.parent.findUniqueOrThrow({ where: { id: parent.id } });
+    assert.equal(row.languagePref, "hi");
+  });
+
+  test("PATCH /me 400 when languagePref is not en/hi", async () => {
+    const { token } = await signedUp();
+    assert.equal((await api().patch("/api/parent-auth/me").set(bearer(token)).send({ languagePref: "fr" })).status, 400);
+  });
+
   const badProfileBodies: [string, object][] = [
-    ["missing name", {}],
+    ["empty body", {}],
     ["empty name", { name: "" }],
     ["whitespace-only name", { name: "   " }],
     ["too long", { name: "x".repeat(201) }]

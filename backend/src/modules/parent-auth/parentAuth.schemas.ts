@@ -25,11 +25,18 @@ export const resetPasswordSchema = z.object({
   newPassword: z.string().min(8).max(200)
 });
 
-// Signed-in profile edits from the Account screen. Name only for now; email change is a bigger
-// surface (needs a verification-code round-trip on the new address) and is still a follow-up.
-export const updateParentMeSchema = z.object({
-  name: z.string().trim().min(1).max(200)
-});
+// Signed-in profile edits from the Account screen. Email change stays a follow-up (needs a
+// verification-code round-trip on the new address). languagePref: UI language + Pravnya's reply
+// language -- "en" or "hi" today; "pref" on the field name because the AAC board / visual
+// schedule already use a plain "language" column for per-document language.
+export const updateParentMeSchema = z
+  .object({
+    name: z.string().trim().min(1).max(200).optional(),
+    languagePref: z.enum(["en", "hi"]).optional()
+  })
+  .refine((v) => v.name !== undefined || v.languagePref !== undefined, {
+    message: "At least one field must change"
+  });
 
 // Signed-in password change: the user types their current password as a second factor against
 // a hijacked session, then the new one. Mirrors resetPassword()'s min length so the rules the
