@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { OPTIONAL_STEPS } from "./types";
 import { useOnboarding } from "./OnboardingContext";
+import { useT } from "../i18n/context";
 
 /**
  * Shared chrome for every onboarding screen: back button, logo, progress.
@@ -11,6 +12,7 @@ import { useOnboarding } from "./OnboardingContext";
  * falling behind on a bar that's tracking you.
  */
 export function OnboardingShell({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
+  const t = useT();
   const { stepId, stepIndex, goBack, requiredStepNumber, requiredStepCount } = useOnboarding();
   const isOptional = OPTIONAL_STEPS.includes(stepId as (typeof OPTIONAL_STEPS)[number]);
   const isDone = stepId === "done";
@@ -29,7 +31,7 @@ export function OnboardingShell({ children, footer }: { children: ReactNode; foo
           <button
             type="button"
             onClick={goBack}
-            aria-label="Back"
+            aria-label={t("onboarding.shell.back")}
             className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--pv-ink-soft)] transition hover:bg-[var(--pv-border)]"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -52,7 +54,7 @@ export function OnboardingShell({ children, footer }: { children: ReactNode; foo
         </div>
       ) : isOptional ? (
         <div className="px-5 pt-4">
-          <p className="text-sm font-medium text-[var(--pv-ink-faint)]">Almost there — a few optional details</p>
+          <p className="text-sm font-medium text-[var(--pv-ink-faint)]">{t("onboarding.shell.almostThere")}</p>
         </div>
       ) : null}
 

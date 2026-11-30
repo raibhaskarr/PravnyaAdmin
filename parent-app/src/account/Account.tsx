@@ -200,6 +200,7 @@ function LanguagePickerRow({ token }: { token: string }) {
 }
 
 export function NotificationsCard({ token }: { token: string }) {
+  const { t } = useLanguage();
   const [state, setState] = useState<PushState | null>(null);
   const [prefs, setPrefs] = useState<{ notifyTherapySlots: boolean; notifyLogNudge: boolean; notifyWeeklyDigest: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -232,27 +233,27 @@ export function NotificationsCard({ token }: { token: string }) {
 
   return (
     <section>
-      <h2 className="mb-2 text-[0.78rem] font-bold uppercase tracking-wide text-[var(--pv-ink-faint)]">Notifications</h2>
+      <h2 className="mb-2 text-[0.78rem] font-bold uppercase tracking-wide text-[var(--pv-ink-faint)]">{t("notifications.title")}</h2>
       <div className="flex flex-col gap-3 rounded-2xl border border-[var(--pv-border)] bg-[var(--pv-surface)] px-4 py-4">
         {state === "on" ? (
-          <p className="text-sm text-[var(--pv-ink-soft)]">Notifications on for this device.</p>
+          <p className="text-sm text-[var(--pv-ink-soft)]">{t("notifications.on")}</p>
         ) : state === "blocked" ? (
-          <p className="text-sm text-red-700">Notifications are blocked. Allow them in your browser's site settings.</p>
+          <p className="text-sm text-red-700">{t("notifications.blocked")}</p>
         ) : state === "needs-home-screen" ? (
-          <p className="text-sm text-[var(--pv-ink-soft)]">On iPhone / iPad, add Pravnya to the Home Screen first: tap Share, then Add to Home Screen.</p>
+          <p className="text-sm text-[var(--pv-ink-soft)]">{t("notifications.needsHomeScreen")}</p>
         ) : state === "unsupported" ? (
-          <p className="text-sm text-[var(--pv-ink-soft)]">This browser doesn't support push notifications.</p>
+          <p className="text-sm text-[var(--pv-ink-soft)]">{t("notifications.unsupported")}</p>
         ) : (
           <button type="button" onClick={turnOn} disabled={busy} className="self-start rounded-2xl bg-[var(--pv-green-700)] px-4 py-2.5 text-[0.95rem] font-semibold text-white disabled:opacity-50">
-            {busy ? "Turning on..." : "Turn on notifications"}
+            {busy ? t("notifications.turningOn") : t("notifications.turnOn")}
           </button>
         )}
 
         {prefs ? (
           <div className="flex flex-col gap-2">
-            <PrefRow label="Reminders before therapy" checked={prefs.notifyTherapySlots} onChange={() => toggle("notifyTherapySlots")} />
-            <PrefRow label="Nudge to log the session" checked={prefs.notifyLogNudge} onChange={() => toggle("notifyLogNudge")} />
-            <PrefRow label="Weekly digest email" checked={prefs.notifyWeeklyDigest} onChange={() => toggle("notifyWeeklyDigest")} />
+            <PrefRow label={t("notifications.beforeTherapy")} checked={prefs.notifyTherapySlots} onChange={() => toggle("notifyTherapySlots")} />
+            <PrefRow label={t("notifications.logNudge")} checked={prefs.notifyLogNudge} onChange={() => toggle("notifyLogNudge")} />
+            <PrefRow label={t("notifications.weeklyDigest")} checked={prefs.notifyWeeklyDigest} onChange={() => toggle("notifyWeeklyDigest")} />
           </div>
         ) : null}
       </div>

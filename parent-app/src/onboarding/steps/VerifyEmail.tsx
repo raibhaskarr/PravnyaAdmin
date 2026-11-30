@@ -3,8 +3,10 @@ import { api, ApiError } from "../../api/client";
 import { useOnboarding } from "../OnboardingContext";
 import { OnboardingShell } from "../OnboardingShell";
 import { PrimaryButton, StepHeading, TextField } from "../components";
+import { useT } from "../../i18n/context";
 
 export function VerifyEmail() {
+  const t = useT();
   const { draft, patchDraft, goNext, goToStep, setToken } = useOnboarding();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -34,7 +36,7 @@ export function VerifyEmail() {
         goNext();
       }
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn't verify that code. Try again.");
+      setError(err instanceof ApiError ? err.message : t("onboarding.verify.invalid"));
     } finally {
       setSubmitting(false);
     }
@@ -43,10 +45,10 @@ export function VerifyEmail() {
   return (
     <OnboardingShell>
       <div className="flex flex-col gap-5">
-        <StepHeading title="Check your email" subtitle={`We sent a 6-digit code to ${draft.email || "your email"}.`} />
+        <StepHeading title={t("onboarding.verify.title")} subtitle={t("onboarding.verify.sentTo", { email: draft.email || "your email" })} />
         <TextField
           id="code"
-          label="Verification code"
+          label={t("onboarding.verify.codeLabel")}
           inputMode="numeric"
           autoFocus
           maxLength={6}
@@ -55,7 +57,7 @@ export function VerifyEmail() {
         />
         {error ? <p className="text-sm text-red-600">{error}</p> : null}
         <PrimaryButton type="button" disabled={!canContinue || submitting} onClick={handleContinue}>
-          {submitting ? "Verifying..." : "Continue"}
+          {submitting ? t("onboarding.verify.verifying") : t("onboarding.continue")}
         </PrimaryButton>
       </div>
     </OnboardingShell>

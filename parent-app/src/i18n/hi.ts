@@ -21,6 +21,7 @@ export const hi: Partial<Record<TranslationKey, string>> = {
   "common.optional": "(वैकल्पिक)",
   "common.retry": "फिर से कोशिश करें",
   "common.ok": "ठीक है",
+  "common.yourChild": "आपका बच्चा",
 
   // Bottom navigation ---------------------------------------------------------
   "nav.home": "होम",
@@ -52,12 +53,12 @@ export const hi: Partial<Record<TranslationKey, string>> = {
   "home.saveForTherapist": "मेरे थेरेपिस्ट के लिए सहेजें",
 
   // Nudges --------------------------------------------------------------------
-  "nudges.therapies.title": "{name} कौन-कौन सी थेरेपी ले रहे हैं?",
-  "nudges.therapies.subtitle": "जो लागू हो, उस पर टैप करें — बाद में बदल सकते हैं।",
-  "nudges.schedule.title": "थेरेपी किन दिनों होती है?",
-  "nudges.schedule.subtitle": "अनुमानित ठीक है। हम आपको याद दिलाने के लिए इसका इस्तेमाल करते हैं।",
-  "nudges.gender.title": "{name} की पहचान कैसी है?",
-  "nudges.gender.subtitle": "वैकल्पिक। इसका उपयोग हम स्वाभाविक रूप से बात करने के लिए करते हैं।",
+  "nudges.therapies.title": "{name} को अभी कौन-सी मदद मिलती है?",
+  "nudges.therapies.subtitle": "ज़रूरी नहीं — बस बाद में सही तरह से टैग करने के लिए।",
+  "nudges.schedule.title": "{name} की थेरेपी आम तौर पर किन दिनों होती है?",
+  "nudges.schedule.subtitle": "समय बाद में भी जोड़ सकते हैं।",
+  "nudges.gender.title": "{name} का लिंग क्या है?",
+  "nudges.gender.subtitle": "न बताना चाहें तो छोड़ दें।",
 
   // Account / profile ---------------------------------------------------------
   "account.yourChildren": "आपके बच्चे",
@@ -84,5 +85,111 @@ export const hi: Partial<Record<TranslationKey, string>> = {
   "questions.noTherapistsYet": "पहले अपनी देखभाल टीम में एक थेरेपिस्ट जोड़ें — उसके बाद उनके लिए सवाल भेज सकते हैं।",
   "questions.recentlyDiscussed": "हाल ही में चर्चा हुई",
   "questions.forTherapistAt": "{therapist} के लिए · {date}",
-  "questions.removeConfirm": "यह सवाल हटाएँ? थेरेपिस्ट इसे नहीं देख पाएँगे।"
+  "questions.removeConfirm": "यह सवाल हटाएँ? थेरेपिस्ट इसे नहीं देख पाएँगे।",
+
+  // Welcome (pre-sign-in splash) ---------------------------------------------
+  "welcome.tagline": "अपने बच्चे की प्रगति एक ही जगह देखें।",
+  "welcome.getStarted": "शुरू करें",
+  "welcome.alreadyHaveAccount": "पहले से खाता है? साइन इन करें",
+
+  // Onboarding shell + shared -------------------------------------------------
+  "onboarding.shell.back": "वापस",
+  "onboarding.shell.almostThere": "लगभग हो गया — कुछ वैकल्पिक जानकारी बाकी है",
+  "onboarding.continue": "आगे बढ़ें",
+  "onboarding.saving": "सहेज रहे हैं…",
+
+  // Create login --------------------------------------------------------------
+  "onboarding.login.title": "शुरुआत करते हैं",
+  "onboarding.login.subtitle": "बस दो चीज़ें, बाकी बाद में।",
+  "onboarding.login.emailInvalid": "सही ईमेल डालें।",
+  "onboarding.login.passwordTooShort": "कम से कम 8 अक्षर।",
+
+  // Your name -----------------------------------------------------------------
+  "onboarding.yourName.title": "हम आपको क्या कहें?",
+
+  // Consent -------------------------------------------------------------------
+  "onboarding.consent.title": "आगे बढ़ने से पहले",
+  "onboarding.consent.intro": "प्रव्ंया आपके बच्चे की जानकारी सुरक्षित रखती है ताकि आप और उनकी देखभाल टीम प्रगति एक ही जगह देख सकें।",
+  "onboarding.consent.checkbox": "मैं इस बच्चे का माता-पिता या कानूनी अभिभावक हूँ, और {privacyPolicy} के अनुसार प्रव्ंया द्वारा उनकी जानकारी सुरक्षित रखने और उपयोग करने की अनुमति देता/देती हूँ।",
+  "onboarding.consent.privacyPolicy": "प्राइवेसी पॉलिसी",
+  "onboarding.consent.sendingCode": "कोड भेज रहे हैं…",
+
+  // Verify email --------------------------------------------------------------
+  "onboarding.verify.title": "अपना ईमेल देखें",
+  "onboarding.verify.sentTo": "हमने {email} पर 6 अंकों का कोड भेजा है।",
+  "onboarding.verify.codeLabel": "वेरिफिकेशन कोड",
+  "onboarding.verify.invalid": "यह कोड सही नहीं है। फिर कोशिश करें।",
+  "onboarding.verify.verifying": "जाँच हो रही है…",
+
+  // Child name ----------------------------------------------------------------
+  "onboarding.childName.title": "अब बच्चे की जानकारी",
+  "onboarding.childName.hint": "अभी बस नाम और जन्मदिन — बाकी सब बाद में।",
+
+  // Child DOB -----------------------------------------------------------------
+  "onboarding.childDob.title": "{name} का जन्म कब हुआ?",
+
+  // Child gender --------------------------------------------------------------
+  "onboarding.childGender.title": "{name} का लिंग क्या है?",
+  "onboarding.childGender.optionalHint": "वैकल्पिक — न बताना चाहें तो छोड़ दें।",
+  "onboarding.childGender.male": "लड़का",
+  "onboarding.childGender.female": "लड़की",
+  "onboarding.childGender.nonBinary": "नॉन-बाइनरी",
+  "onboarding.childGender.preferNotToSay": "बताना नहीं चाहते",
+
+  // Child therapies -----------------------------------------------------------
+  "onboarding.childTherapies.title": "{name} को अभी कौन-सी मदद मिलती है?",
+  "onboarding.childTherapies.optionalHint": "वैकल्पिक — जितने लागू हों, चुनें।",
+  "therapies.speech": "स्पीच थेरेपी",
+  "therapies.aba": "ABA",
+  "therapies.ot": "ऑक्यूपेशनल थेरेपी",
+  "therapies.pt": "फिज़ियोथेरेपी",
+  "therapies.specialEducation": "स्पेशल एजुकेशन",
+  "therapies.other": "अन्य",
+
+  // Child schedule ------------------------------------------------------------
+  "onboarding.childSchedule.title": "{name} की थेरेपी आम तौर पर किन दिनों होती है?",
+  "onboarding.childSchedule.optionalHint": "वैकल्पिक — समय बाद में भी जोड़ सकते हैं।",
+  "days.mon": "सोम",
+  "days.tue": "मंगल",
+  "days.wed": "बुध",
+  "days.thu": "गुरु",
+  "days.fri": "शुक्र",
+  "days.sat": "शनि",
+  "days.sun": "रवि",
+
+  // Child IEP -----------------------------------------------------------------
+  "onboarding.childIep.title": "क्या आपके पास IEP दस्तावेज़ है?",
+  "onboarding.childIep.optionalHint": "वैकल्पिक — अभी अपलोड करें या बाद में।",
+  "onboarding.childIep.tapToChoose": "फ़ाइल चुनने के लिए टैप करें",
+  "onboarding.childIep.fileTypes": "PDF, फ़ोटो या स्कैन",
+  "onboarding.childIep.reading": "दस्तावेज़ पढ़ा जा रहा है…",
+  "onboarding.childIep.foundGoals": "{count} संभावित लक्ष्य मिले",
+  "onboarding.childIep.reviewHint": "इन्हें आप लक्ष्य पेज से कभी भी देख/बदल सकते हैं।",
+  "onboarding.childIep.addGoals": "लक्ष्य जोड़ें",
+  "onboarding.childIep.noGoalsFound": "इस दस्तावेज़ में कोई लक्ष्य नहीं मिला — बाद में हाथ से जोड़ सकते हैं।",
+  "onboarding.childIep.couldntRead": "यह दस्तावेज़ पढ़ा नहीं जा सका। फिर कोशिश करें या अभी छोड़ दें।",
+
+  // Done ----------------------------------------------------------------------
+  "onboarding.done.title": "सब तैयार है",
+  "onboarding.done.ready": "आपका खाता तैयार है — होम पर जाकर देखें क्या-क्या है।",
+  "onboarding.done.anytime": "{name} के लिए जो कुछ भी छोड़ा है, वो होम से कभी भी जोड़ सकते हैं — जल्दी नहीं है।",
+  "onboarding.done.goHome": "होम पर जाएँ",
+
+  // Home nudges ---------------------------------------------------------------
+  "nudges.pravnya": "प्रव्ंया",
+
+  // Home shell errors --------------------------------------------------------
+  "home.couldntLoad": "होम लोड नहीं हो सका। फिर कोशिश करें।",
+
+  // Notifications card --------------------------------------------------------
+  "notifications.title": "सूचनाएँ",
+  "notifications.on": "इस डिवाइस पर सूचनाएँ चालू हैं।",
+  "notifications.blocked": "सूचनाएँ ब्लॉक हैं। अपने ब्राउज़र की साइट सेटिंग्स में अनुमति दें।",
+  "notifications.needsHomeScreen": "iPhone / iPad पर पहले प्रव्ंया को होम स्क्रीन पर जोड़ें: Share पर टैप करें, फिर Add to Home Screen।",
+  "notifications.unsupported": "यह ब्राउज़र पुश नोटिफिकेशन सपोर्ट नहीं करता।",
+  "notifications.turnOn": "सूचनाएँ चालू करें",
+  "notifications.turningOn": "चालू कर रहे हैं…",
+  "notifications.beforeTherapy": "थेरेपी से पहले रिमाइंडर",
+  "notifications.logNudge": "सेशन लॉग करने की याद",
+  "notifications.weeklyDigest": "साप्ताहिक डायजेस्ट ईमेल"
 };

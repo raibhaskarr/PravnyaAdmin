@@ -67,7 +67,7 @@ test.describe("Home", () => {
     await signIn(page, family.email, family.password, family.kidNames[0]);
     await scriptAi(request, "companion-message", { intent: "question", reply: "Try short, playful practice -- five minutes after snack time works well." });
 
-    await page.getByPlaceholder(/Ask a question/).fill("How can I practise at home?");
+    await page.getByPlaceholder(/Ask Pravnya anything about /).fill("How can I practise at home?");
     await page.getByRole("button", { name: "Send" }).click();
     await expect(page.getByText("How can I practise at home?")).toBeVisible();
     await expect(page.getByText(/five minutes after snack time/)).toBeVisible();
@@ -80,7 +80,7 @@ test.describe("Home", () => {
     const family = await createFamily(request, { goals: 1 });
     await signIn(page, family.email, family.password, family.kidNames[0]);
     await scriptAi(request, "companion-message", { intent: "log" });
-    await page.getByPlaceholder(/Ask a question/).fill("He asked for juice using two words today");
+    await page.getByPlaceholder(/Ask Pravnya anything about /).fill("He asked for juice using two words today");
     await page.getByRole("button", { name: "Send" }).click();
     await expect(page.locator("header p", { hasText: /^Log$/ })).toBeVisible();
     await expect(page.locator("textarea")).toHaveValue("He asked for juice using two words today");
@@ -90,7 +90,7 @@ test.describe("Home", () => {
     const family = await createFamily(request);
     await signIn(page, family.email, family.password, family.kidNames[0]);
     await scriptAi(request, "companion-message", "not json at all");
-    await page.getByPlaceholder(/Ask a question/).fill("Anything?");
+    await page.getByPlaceholder(/Ask Pravnya anything about /).fill("Anything?");
     await page.getByRole("button", { name: "Send" }).click();
     await expect(page.getByText(/couldn't think that through/i)).toBeVisible();
   });
