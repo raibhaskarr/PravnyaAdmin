@@ -82,6 +82,7 @@ model User {
   mediaAssets MediaAsset[]
   scheduleTemplates VisualScheduleTemplate[]
   aacTemplates AacBoardTemplate[]
+  resolvedTherapistQuestions TherapistQuestion[]
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
@@ -350,6 +351,7 @@ model Therapist {
   /// "what this tenant has them doing" and may be a narrower subset.
   qualifiedDisciplineIds String[] @default([])
   kids          KidTherapist[]
+  therapistQuestions TherapistQuestion[]
   scheduleSlots ScheduleSlot[]
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -382,6 +384,7 @@ model Kid {
   selfReportedTherapies    String[] @default([])
   selfReportedScheduleDays String[] @default([])
   therapists KidTherapist[]
+  therapistQuestions TherapistQuestion[]
   goals      Goal[]
   therapistInvitations TherapistInvitation[]
   companionMessages    CompanionMessage[]
@@ -437,6 +440,7 @@ model Parent {
   createdByTenant   Tenant?  @relation(fields: [createdByTenantId], references: [id], onDelete: SetNull)
   therapistInvitations TherapistInvitation[]
   pushSubscriptions PushSubscription[]
+  therapistQuestions TherapistQuestion[]
   visualSchedules VisualSchedule[]
   /// Set when the parent asks to delete their account; cleared if they cancel. After
   /// scheduledPurgeAt (30 days later) the daily purge deletes the account -- see parentAccount.purge.ts.
@@ -499,6 +503,37 @@ model KidTherapist {
 
   @@unique([kidId, therapistId])
   @@index([therapistId])
+}
+
+/// A question a parent saved from Ask Pravnya (or wrote directly) for a specific linked therapist
+/// to answer at the next appointment. The parent picks which therapist it's routed to. The
+/// therapist sees open questions on the kid's admin panel; marking one discussed stamps resolvedAt
+/// and resolvedByUserId.
+model TherapistQuestion {
+  id               String    @id @default(uuid()) @db.Uuid
+  kidId            String    @db.Uuid
+  kid              Kid       @relation(fields: [kidId], references: [id], onDelete: Cascade)
+  /// The parent who asked it. Kept so a kid with two parents can later show "who asked".
+  parentId         String    @db.Uuid
+  parent           Parent    @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  /// The Therapist the parent routed this to. Deleting the Therapist row null-sets this (the
+  /// question stays visible on the kid's panel for tenant admins) rather than deleting it.
+  therapistId      String?   @db.Uuid
+  therapist        Therapist? @relation(fields: [therapistId], references: [id], onDelete: SetNull)
+  text             String
+  /// Pravnya's own answer at the time the parent saved it -- optional context for the therapist;
+  /// null when the parent wrote the question directly.
+  context          String?
+  askedAt          DateTime  @default(now())
+  resolvedAt       DateTime?
+  /// The user who marked it discussed. User, not Therapist, because a TENANT_ADMIN resolving on a
+  /// therapist's behalf is a legitimate flow; the join at read time looks up the user's name.
+  resolvedByUserId String?   @db.Uuid
+  resolvedBy       User?     @relation(fields: [resolvedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([kidId, resolvedAt])
+  @@index([therapistId, resolvedAt])
+  @@index([parentId])
 }
 
 model Goal {

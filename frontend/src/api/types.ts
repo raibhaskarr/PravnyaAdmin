@@ -250,6 +250,17 @@ export type StaffCompanionMessage = {
   createdAt: string;
 };
 
+export type TherapistQuestion = {
+  id: string;
+  text: string;
+  context: string | null;
+  askedAt: string;
+  resolvedAt: string | null;
+  therapist: { id: string; name: string } | null;
+  parent: { id: string; displayName: string | null };
+  resolvedBy: { id: string; name: string } | null;
+};
+
 export type Modality = "VERBAL" | "MANUAL_SIGN" | "AAC" | "WRITTEN" | "GESTURAL";
 
 export type Centre = { id: string; name: string; city: string | null };

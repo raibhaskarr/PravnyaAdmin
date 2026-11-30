@@ -10,6 +10,7 @@ import {
 } from "../api/client";
 import mark from "../brand/mark.svg";
 import { ChoiceChip, PrimaryButton, TextField } from "../onboarding/components";
+import { QuestionsCard } from "./QuestionsCard";
 
 // Care Team and Schedule, the two real sections of what's planned to become a fuller per-kid
 // Profile tab. Schedule is recurring weekly slots ("Speech Therapy, every Tuesday 4pm"), not
@@ -445,6 +446,9 @@ export function Profile({
             </section>
           </div>
         )}
+        <div className="mt-6">
+          <QuestionsCard token={token} kidId={kidId} />
+        </div>
         {account ? (
           <div ref={accountRef} className="mt-6">
             {account}

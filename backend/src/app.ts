@@ -43,6 +43,7 @@ import { parentCentresRoutes } from "./modules/parent-centres/parentCentres.rout
 import { mediaRoutes, parentMediaRoutes } from "./modules/media/media.routes";
 import { aacBoardsRoutes, aacTemplatesRoutes, parentAacRoutes } from "./modules/aac/aac.routes";
 import { parentPushRoutes } from "./modules/push/push.routes";
+import { parentTherapistQuestionsRoutes, staffTherapistQuestionsRoutes } from "./modules/therapist-questions/therapistQuestions.routes";
 import { symbolsRoutes } from "./modules/symbols/symbols.routes";
 import { visualSchedulesRoutes, parentVisualSchedulesRoutes } from "./modules/visual-schedules/visualSchedules.routes";
 import { scheduleTemplatesRoutes, parentScheduleTemplatesRoutes } from "./modules/visual-schedules/scheduleTemplates.routes";
@@ -134,6 +135,8 @@ export function createApp() {
   app.use("/api/parent-kids", parentScheduleTemplatesRoutes);
   app.use("/api/parent-kids", parentMediaRoutes);
   app.use("/api/parent-push", parentPushRoutes);
+  app.use("/api/parent-kids/:kidId/therapist-questions", parentTherapistQuestionsRoutes);
+  app.use("/api/kids/:kidId/therapist-questions", staffTherapistQuestionsRoutes);
   app.use("/api/aac-boards", aacBoardsRoutes);
   app.use("/api/aac-templates", aacTemplatesRoutes);
   app.use("/api/parent-kids", parentAacRoutes);

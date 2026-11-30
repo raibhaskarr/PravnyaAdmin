@@ -39,6 +39,7 @@ import type {
   TenantProfileFields,
   Therapist,
   TherapistInvitation,
+  TherapistQuestion,
   UserRole,
   ProgressUpdate,
   ProgressUpdateDue,
@@ -532,6 +533,15 @@ export const api = {
   },
   listKidCompanionMessages(token: string, kidId: string) {
     return request<StaffCompanionMessage[]>(`/companion-messages?kidId=${kidId}`, { token });
+  },
+  listKidTherapistQuestions(token: string, kidId: string) {
+    return request<TherapistQuestion[]>(`/kids/${kidId}/therapist-questions`, { token });
+  },
+  resolveKidTherapistQuestion(token: string, kidId: string, questionId: string) {
+    return request<TherapistQuestion>(`/kids/${kidId}/therapist-questions/${questionId}/resolve`, { token, method: "POST" });
+  },
+  reopenKidTherapistQuestion(token: string, kidId: string, questionId: string) {
+    return request<TherapistQuestion>(`/kids/${kidId}/therapist-questions/${questionId}/reopen`, { token, method: "POST" });
   },
   createGoal(
     token: string,

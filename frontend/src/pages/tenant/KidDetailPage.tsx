@@ -16,6 +16,7 @@ import { KidActivitiesTab } from "./KidActivitiesTab";
 import { KidSupportTeamTab } from "./KidSupportTeamTab";
 import { KidScheduleTab } from "./KidScheduleTab";
 import { KidCompanionTab } from "./KidCompanionTab";
+import { KidTherapistQuestionsTab } from "./KidTherapistQuestionsTab";
 import { KidUpdatesTab } from "./KidUpdatesTab";
 import { KidIepTab } from "./KidIepTab";
 import { KidHomeSessionsTab } from "./KidHomeSessionsTab";
@@ -217,6 +218,9 @@ export function KidDetailPage() {
         </TabPanel>
         <TabPanel header="Companion">
           <KidCompanionTab kidId={kid.id} />
+        </TabPanel>
+        <TabPanel header="Questions">
+          <KidTherapistQuestionsTab kidId={kid.id} />
         </TabPanel>
         <TabPanel header="Support Team">
           <KidSupportTeamTab kid={kid} canEdit={canManageTeam} onUpdated={load} />

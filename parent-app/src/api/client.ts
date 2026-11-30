@@ -381,6 +381,17 @@ export type CompanionMessage = {
 
 export type CompanionResponse = { intent: "log" } | { intent: "question"; reply: string };
 
+export type TherapistQuestion = {
+  id: string;
+  text: string;
+  context: string | null;
+  askedAt: string;
+  resolvedAt: string | null;
+  therapist: { id: string; name: string } | null;
+  parent: { id: string; displayName: string | null };
+  resolvedBy: { id: string; name: string } | null;
+};
+
 export type LinkedTherapist = {
   id: string;
   name: string;
@@ -548,6 +559,15 @@ export const api = {
       method: "POST",
       body: { text }
     });
+  },
+  listTherapistQuestions(token: string, kidId: string) {
+    return request<TherapistQuestion[]>(`/parent-kids/${kidId}/therapist-questions`, { token });
+  },
+  createTherapistQuestion(token: string, kidId: string, body: { text: string; context?: string | null; therapistId: string }) {
+    return request<TherapistQuestion>(`/parent-kids/${kidId}/therapist-questions`, { token, method: "POST", body });
+  },
+  deleteTherapistQuestion(token: string, kidId: string, questionId: string) {
+    return request<void>(`/parent-kids/${kidId}/therapist-questions/${questionId}`, { token, method: "DELETE" });
   },
   listTherapists(token: string, kidId: string) {
     return request<LinkedTherapist[]>(`/parent-kids/${kidId}/therapists`, { token });
