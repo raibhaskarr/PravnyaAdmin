@@ -20,7 +20,7 @@ function renderHome() {
   return { onSessionExpired, onSignOut };
 }
 
-const composer = () => screen.getByPlaceholderText("Ask a question, or tell me what happened...");
+const composer = () => screen.getByPlaceholderText(/Ask Pravnya anything about /);
 const sendButton = () => screen.getByRole("button", { name: /^(Send|\.\.\.)$/ });
 const bottomBar = () => screen.getAllByRole("navigation").at(-1)!;
 
@@ -326,7 +326,7 @@ describe("feed + opener", () => {
     const text = "Looks like Sam had ABA today — want to jot down how it went?";
     expect(await screen.findByText(text)).toBeInTheDocument();
     arrive({ credit: "", schedules: [] });
-    await user.type(screen.getByPlaceholderText(/Ask a question/), "hello");
+    await user.type(screen.getByPlaceholderText(/Ask Pravnya anything about /), "hello");
     expect(screen.getByText(text)).toBeInTheDocument();
   });
 });

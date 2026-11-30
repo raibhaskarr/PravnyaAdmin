@@ -2,8 +2,10 @@ import { useState, type FormEvent } from "react";
 import { useOnboarding } from "../OnboardingContext";
 import { OnboardingShell } from "../OnboardingShell";
 import { PrimaryButton, StepHeading, TextField } from "../components";
+import { useT } from "../../i18n/context";
 
 export function CreateLogin() {
+  const t = useT();
   const { draft, patchDraft, goNext } = useOnboarding();
   const [touched, setTouched] = useState(false);
 
@@ -20,28 +22,28 @@ export function CreateLogin() {
   return (
     <OnboardingShell>
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-        <StepHeading title="Let's get set up" subtitle="Just a couple of things, the rest can wait." />
+        <StepHeading title={t("onboarding.login.title")} subtitle={t("onboarding.login.subtitle")} />
         <TextField
           id="email"
-          label="Email"
+          label={t("auth.email")}
           type="email"
           autoComplete="email"
           autoFocus
           value={draft.email}
           onChange={(e) => patchDraft({ email: e.target.value })}
         />
-        {touched && !emailValid ? <p className="text-sm text-red-600">Enter a valid email address.</p> : null}
+        {touched && !emailValid ? <p className="text-sm text-red-600">{t("onboarding.login.emailInvalid")}</p> : null}
         <TextField
           id="password"
-          label="Password"
+          label={t("auth.password")}
           type="password"
           autoComplete="new-password"
           value={draft.password}
           onChange={(e) => patchDraft({ password: e.target.value })}
         />
-        {touched && !passwordValid ? <p className="text-sm text-red-600">At least 8 characters.</p> : null}
+        {touched && !passwordValid ? <p className="text-sm text-red-600">{t("onboarding.login.passwordTooShort")}</p> : null}
         <PrimaryButton type="submit" disabled={!canContinue}>
-          Continue
+          {t("onboarding.continue")}
         </PrimaryButton>
       </form>
     </OnboardingShell>

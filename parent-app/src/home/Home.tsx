@@ -120,6 +120,7 @@ function KidSwitcher({
 // as any messaging app. Assistant replies reuse the same 🤖 Pravnya card look as everything else
 // on Home (feed items, the nudge) rather than inventing a third style.
 function ThreadMessage({ message, previousParentText, onSaveForTherapist }: { message: CompanionMessage; previousParentText?: string; onSaveForTherapist?: (question: string, context: string) => void }) {
+  const { t } = useLanguage();
   if (message.role === "PARENT") {
     return (
       <div className="flex justify-end">
@@ -131,7 +132,7 @@ function ThreadMessage({ message, previousParentText, onSaveForTherapist }: { me
     <div className="rounded-2xl bg-[var(--pv-surface)] px-4 py-3">
       <div className="mb-1 flex items-center gap-2">
         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--pv-green-100)] text-sm">🤖</span>
-        <span className="text-sm font-medium text-[var(--pv-ink-faint)]">Pravnya</span>
+        <span className="text-sm font-medium text-[var(--pv-ink-faint)]">{t("nudges.pravnya")}</span>
       </div>
       <p className="text-[0.98rem] leading-relaxed text-[var(--pv-ink)]">{message.content}</p>
       {previousParentText && onSaveForTherapist ? (
@@ -140,7 +141,7 @@ function ThreadMessage({ message, previousParentText, onSaveForTherapist }: { me
           onClick={() => onSaveForTherapist(previousParentText, message.content)}
           className="mt-2 text-xs font-semibold text-[var(--pv-green-700)] hover:underline"
         >
-          Save for my therapist
+          {t("home.saveForTherapist")}
         </button>
       ) : null}
     </div>
@@ -148,7 +149,7 @@ function ThreadMessage({ message, previousParentText, onSaveForTherapist }: { me
 }
 
 export function Home({ token, onSessionExpired, onSignOut, initialView = "home" }: { token: string; onSessionExpired: () => void; onSignOut: () => void; initialView?: "home" | "profile" }) {
-  const { setLang } = useLanguage();
+  const { t, setLang } = useLanguage();
   const [profile, setProfile] = useState<ParentProfile | null>(null);
   const [error, setError] = useState("");
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
@@ -209,7 +210,7 @@ export function Home({ token, onSessionExpired, onSignOut, initialView = "home" 
       })
       .catch((err) => {
         if (err instanceof ApiError && err.status === 401) onSessionExpired();
-        else setError("Couldn't load your home. Try again.");
+        else setError(t("home.couldntLoad"));
       });
   }
 
@@ -702,12 +703,10 @@ export function Home({ token, onSessionExpired, onSignOut, initialView = "home" 
             <div className="rounded-2xl bg-[var(--pv-surface)] px-4 py-3">
               <div className="mb-1 flex items-center gap-2">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--pv-green-100)] text-sm">🤖</span>
-                <span className="text-sm font-medium text-[var(--pv-ink-faint)]">Pravnya</span>
+                <span className="text-sm font-medium text-[var(--pv-ink-faint)]">{t("nudges.pravnya")}</span>
               </div>
               <p className="text-[0.98rem] leading-relaxed text-[var(--pv-ink)]">
-                {goals === null
-                  ? `Loading ${kidName}'s updates...`
-                  : `Welcome! Ask me anything about ${kidName}, or tell me what you tried today.`}
+                {goals === null ? t("home.loadingUpdates", { kidName }) : t("home.welcomeMessage", { kidName })}
               </p>
             </div>
           ) : null}
@@ -765,7 +764,7 @@ export function Home({ token, onSessionExpired, onSignOut, initialView = "home" 
                 type="text"
                 value={composerText}
                 onChange={(e) => setComposerText(e.target.value)}
-                placeholder="Ask a question, or tell me what happened..."
+                placeholder={t("home.askPlaceholder", { kidName })}
                 disabled={sending}
                 className="min-w-0 flex-1 bg-transparent text-[0.95rem] text-[var(--pv-ink)] outline-none placeholder:text-[var(--pv-ink-faint)] disabled:opacity-60"
               />
