@@ -8,6 +8,7 @@ import { assertOwnsKid } from "../../common/access/parentKidAccess";
 import { conflict, notFound } from "../../common/errors/AppError";
 import { orchestrator } from "../ai/ai.platform";
 import { invitationEmailService } from "../therapist-invitations/invitationEmail.service";
+import { notifyNewFromTherapist } from "../push/therapistBroadcast";
 import { buildPeriodStats, type PeriodStats } from "./progressStats";
 
 type Language = "en" | "hi";
@@ -208,6 +209,7 @@ export const progressUpdatesService = {
     if (!kid.parent) throw conflict("This child has no parent account to send the update to", "NO_PARENT");
 
     const sent = await prisma.progressUpdate.update({ where: { id }, data: { status: "SENT", sentAt: new Date() } });
+    void notifyNewFromTherapist({ kidId: update.kidId, kind: "progress-update", resourceId: sent.id, title: "latest update" });
 
     const from = update.centreName ? `${update.authorName}, ${update.centreName}` : update.authorName;
     const subject = update.language === "hi" ? `${kid.firstName} के बारे में ${from} का अपडेट` : `An update on ${kid.firstName} from ${from}`;

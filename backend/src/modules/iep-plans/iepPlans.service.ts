@@ -6,6 +6,7 @@ import { assertCanAccessKid } from "../../common/access/kidAccess";
 import { assertOwnsKid } from "../../common/access/parentKidAccess";
 import { env } from "../../config/env";
 import { invitationEmailService } from "../therapist-invitations/invitationEmail.service";
+import { notifyNewFromTherapist } from "../push/therapistBroadcast";
 import { badRequest, conflict, notFound } from "../../common/errors/AppError";
 import { orchestrator } from "../ai/ai.platform";
 import { buildPeriodStats, type GoalPeriodStats, type PeriodStats } from "../progress-updates/progressStats";
@@ -251,6 +252,7 @@ export const iepPlansService = {
     if (!kid.parent) throw conflict("This child has no parent account to share the plan with", "NO_PARENT");
 
     const shared = await prisma.iepPlan.update({ where: { id }, data: { sharedAt: new Date() } });
+    void notifyNewFromTherapist({ kidId: plan.kidId, kind: "iep-plan", resourceId: shared.id, title: plan.title });
     const from = plan.centreName ? `${plan.authorName}, ${plan.centreName}` : plan.authorName;
     try {
       await invitationEmailService.sendIepPlan({ to: kid.parent.email, subject: `${kid.firstName}'s ${plan.title} from ${from}`, text: emailText(plan, kid.firstName) });

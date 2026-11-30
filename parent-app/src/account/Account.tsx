@@ -202,7 +202,7 @@ function LanguagePickerRow({ token }: { token: string }) {
 export function NotificationsCard({ token }: { token: string }) {
   const { t } = useLanguage();
   const [state, setState] = useState<PushState | null>(null);
-  const [prefs, setPrefs] = useState<{ notifyTherapySlots: boolean; notifyLogNudge: boolean; notifyWeeklyDigest: boolean } | null>(null);
+  const [prefs, setPrefs] = useState<{ notifyTherapySlots: boolean; notifyLogNudge: boolean; notifyWeeklyDigest: boolean; notifyNewFromTherapist: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     void pushState().then(setState).catch(() => setState("unsupported"));
@@ -218,7 +218,7 @@ export function NotificationsCard({ token }: { token: string }) {
     }
   }
 
-  async function toggle(key: "notifyTherapySlots" | "notifyLogNudge" | "notifyWeeklyDigest") {
+  async function toggle(key: "notifyTherapySlots" | "notifyLogNudge" | "notifyWeeklyDigest" | "notifyNewFromTherapist") {
     if (!prefs) return;
     const next = { ...prefs, [key]: !prefs[key] };
     setPrefs(next);
@@ -251,6 +251,7 @@ export function NotificationsCard({ token }: { token: string }) {
 
         {prefs ? (
           <div className="flex flex-col gap-2">
+            <PrefRow label={t("notifications.newFromTherapist")} checked={prefs.notifyNewFromTherapist} onChange={() => toggle("notifyNewFromTherapist")} />
             <PrefRow label={t("notifications.beforeTherapy")} checked={prefs.notifyTherapySlots} onChange={() => toggle("notifyTherapySlots")} />
             <PrefRow label={t("notifications.logNudge")} checked={prefs.notifyLogNudge} onChange={() => toggle("notifyLogNudge")} />
             <PrefRow label={t("notifications.weeklyDigest")} checked={prefs.notifyWeeklyDigest} onChange={() => toggle("notifyWeeklyDigest")} />

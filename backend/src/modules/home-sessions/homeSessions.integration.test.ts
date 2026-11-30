@@ -5,6 +5,7 @@ import { after, beforeEach, describe, test } from "node:test";
 import { prisma } from "../../config/prisma";
 import { setTestAiResponse } from "../ai/ai.platform";
 import { testOutbox } from "../therapist-invitations/invitationEmail.service";
+import { testPushOutbox } from "../push/push.service";
 import { linkTherapist, makeGoal, makeKid, makeParent, makeTaxonomy, makeTenant, makeTherapist, makeUser } from "../../test/factories";
 import { disconnectDb, resetDb } from "../../test/db";
 import { api, bearer } from "../../test/http";
@@ -64,6 +65,28 @@ const parentUrl = (w: W, path: string) => `/api/parent-kids/${w.kid.id}${path}`;
 describe("home sessions", () => {
   beforeEach(resetDb);
   after(disconnectDb);
+
+  test("publishing a THERAPIST session pushes the parent (opt-outable)", async () => {
+    const w = await world();
+    // A VAPID subscription stands in for a device so push.sendToParent has something to send to.
+    await prisma.pushSubscription.create({ data: { parentId: w.fam.parent.id, endpoint: "https://fcm.example/x", p256dh: "k", auth: "a" } });
+    testPushOutbox.length = 0;
+
+    await published(w);
+    // notifyNewFromTherapist is fire-and-forget by design -- publish returns before the push
+    // actually dispatches. Give it one macrotask tick to land.
+    await new Promise((r) => setTimeout(r, 50));
+    assert.equal(testPushOutbox.length, 1);
+    assert.match(testPushOutbox[0].message.title, /New session for Aarav/);
+
+    // Opt-out blocks the next publish.
+    await prisma.parent.update({ where: { id: w.fam.parent.id }, data: { notifyNewFromTherapist: false } });
+    setTestAiResponse("home-session-draft", aiPlan(w));
+    const second = (await api().post("/api/home-sessions/draft").set(bearer(w.linked.token)).send({ kidId: w.kid.id, goalIds: [w.goal.id] })).body;
+    await api().post(`/api/home-sessions/${second.id}/publish`).set(bearer(w.linked.token));
+    await new Promise((r) => setTimeout(r, 50));
+    assert.equal(testPushOutbox.length, 1, "no additional push after opt-out");
+  });
 
   test("a therapist drafts with AI: items resolved to labels, keys added; drafts are hidden from parents", async () => {
     const w = await world();
