@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { api, apiUrl, ApiError } from "../api/client";
 import { PrimaryButton, StepHeading, TextField } from "../onboarding/components";
 import { AuthShell } from "../auth/AuthShell";
+import { useLanguage, type Lang } from "../i18n/context";
 
 function day(d: string) {
   return new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
@@ -56,6 +57,7 @@ export function DeletionBanner({ token, scheduledPurgeAt, onChanged }: { token: 
 }
 
 function EditNameRow({ token, name, onChanged }: { token: string; name: string | null; onChanged: () => void }) {
+  const { t } = useLanguage();
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(name ?? "");
   const [busy, setBusy] = useState(false);
@@ -82,23 +84,23 @@ function EditNameRow({ token, name, onChanged }: { token: string; name: string |
   if (!editing) {
     return (
       <div className="flex items-center justify-between gap-3">
-        <p className="min-w-0 truncate text-sm text-[var(--pv-ink)]">Signed in as {name ?? "you"}</p>
+        <p className="min-w-0 truncate text-sm text-[var(--pv-ink)]">{t("account.signedInAs", { name: name ?? "" })}</p>
         <button type="button" onClick={() => { setValue(name ?? ""); setEditing(true); }} className="flex-shrink-0 text-[0.9rem] font-semibold text-[var(--pv-green-700)]">
-          Change name
+          {t("account.changeName")}
         </button>
       </div>
     );
   }
   return (
     <form onSubmit={save} className="flex flex-col gap-2">
-      <TextField id="profileName" label="Your name" autoComplete="name" value={value} onChange={(e) => setValue(e.target.value)} />
+      <TextField id="profileName" label={t("auth.yourName")} autoComplete="name" value={value} onChange={(e) => setValue(e.target.value)} />
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
       <div className="flex gap-2">
         <button type="submit" disabled={busy || !value.trim()} className="flex-1 rounded-2xl bg-[var(--pv-green-700)] px-4 py-2.5 text-[0.95rem] font-semibold text-white disabled:opacity-50">
-          {busy ? "Saving..." : "Save"}
+          {busy ? t("common.saving") : t("common.save")}
         </button>
         <button type="button" onClick={() => { setEditing(false); setError(""); }} className="rounded-2xl border border-[var(--pv-border)] px-4 py-2.5 text-[0.95rem] font-semibold text-[var(--pv-ink-soft)]">
-          Cancel
+          {t("common.cancel")}
         </button>
       </div>
     </form>
@@ -106,6 +108,7 @@ function EditNameRow({ token, name, onChanged }: { token: string; name: string |
 }
 
 function ChangePasswordBlock({ token }: { token: string }) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
@@ -135,31 +138,69 @@ function ChangePasswordBlock({ token }: { token: string }) {
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} className="text-left text-[0.98rem] font-semibold text-[var(--pv-green-700)]">
-        Change password
+        {t("account.changePassword")}
       </button>
     );
   }
   return (
     <form onSubmit={save} className="flex flex-col gap-2 border-t border-[var(--pv-border)] pt-3">
-      <p className="font-semibold text-[var(--pv-ink)]">Change password</p>
-      <TextField id="currentPassword" label="Current password" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
-      <TextField id="newPassword" label="New password (8+ characters)" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />
+      <p className="font-semibold text-[var(--pv-ink)]">{t("account.changePassword")}</p>
+      <TextField id="currentPassword" label={t("account.currentPassword")} type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
+      <TextField id="newPassword" label={t("account.newPassword")} type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
-      {done ? <p className="text-sm font-semibold text-[var(--pv-green-700)]">Password changed.</p> : null}
+      {done ? <p className="text-sm font-semibold text-[var(--pv-green-700)]">{t("account.passwordChanged")}</p> : null}
       <div className="flex gap-2">
         <button type="submit" disabled={busy || !current || next.length < 8} className="flex-1 rounded-2xl bg-[var(--pv-green-700)] px-4 py-2.5 text-[0.95rem] font-semibold text-white disabled:opacity-50">
-          {busy ? "Changing..." : "Change password"}
+          {busy ? t("common.saving") : t("account.changePassword")}
         </button>
         <button type="button" onClick={() => { setOpen(false); setError(""); setCurrent(""); setNext(""); }} className="rounded-2xl border border-[var(--pv-border)] px-4 py-2.5 text-[0.95rem] font-semibold text-[var(--pv-ink-soft)]">
-          Cancel
+          {t("common.cancel")}
         </button>
       </div>
     </form>
   );
 }
 
+function LanguagePickerRow({ token }: { token: string }) {
+  const { t, lang, setLang } = useLanguage();
+  const [busy, setBusy] = useState(false);
+  async function pick(next: Lang) {
+    if (next === lang) return;
+    setLang(next); // optimistic; the UI switches language immediately
+    setBusy(true);
+    try {
+      await api.updateMyProfile(token, { languagePref: next });
+    } catch {
+      // Revert so the UI reflects the server's truth; the user can retry.
+      setLang(lang);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="flex flex-col gap-1.5">
+      <p className="text-sm font-semibold text-[var(--pv-ink)]">{t("account.language")}</p>
+      <div className="flex gap-2">
+        {(["en", "hi"] as const).map((code) => (
+          <button
+            key={code}
+            type="button"
+            onClick={() => pick(code)}
+            disabled={busy}
+            className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition ${lang === code ? "border-[var(--pv-green-700)] bg-[var(--pv-green-100)]" : "border-[var(--pv-border)] bg-[var(--pv-surface)]"} disabled:opacity-50`}
+          >
+            {t(code === "en" ? "auth.language.en" : "auth.language.hi")}
+          </button>
+        ))}
+      </div>
+      <p className="text-xs text-[var(--pv-ink-faint)]">{t("account.languageHint")}</p>
+    </div>
+  );
+}
+
 /** "Your account" on the Profile tab: download my data, delete my account. */
 export function AccountSection({ token, name, email, scheduledPurgeAt, onChanged }: { token: string; name: string | null; email: string; scheduledPurgeAt: string | null; onChanged: () => void }) {
+  const { t } = useLanguage();
   const [downloading, setDownloading] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [password, setPassword] = useState("");
@@ -199,13 +240,14 @@ export function AccountSection({ token, name, email, scheduledPurgeAt, onChanged
 
   return (
     <section id="account">
-      <h2 className="mb-2 text-[0.78rem] font-bold uppercase tracking-wide text-[var(--pv-ink-faint)]">Your account</h2>
+      <h2 className="mb-2 text-[0.78rem] font-bold uppercase tracking-wide text-[var(--pv-ink-faint)]">{t("account.yourAccount")}</h2>
       <div className="flex flex-col gap-3 rounded-2xl border border-[var(--pv-border)] bg-[var(--pv-surface)] px-4 py-4">
         <EditNameRow token={token} name={name} onChanged={onChanged} />
         <p className="text-xs text-[var(--pv-ink-faint)]">{email}</p>
+        <LanguagePickerRow token={token} />
         <ChangePasswordBlock token={token} />
         <button type="button" onClick={download} disabled={downloading} className="text-left text-[0.98rem] font-semibold text-[var(--pv-green-700)]">
-          {downloading ? "Preparing your data..." : "Download my data"}
+          {downloading ? "…" : t("account.downloadMyData")}
         </button>
         {error && !confirming ? <p className="text-sm text-red-600">{error}</p> : null}
 
@@ -230,7 +272,7 @@ export function AccountSection({ token, name, email, scheduledPurgeAt, onChanged
           </form>
         ) : (
           <button type="button" onClick={() => setConfirming(true)} className="text-left text-[0.98rem] font-semibold text-red-600">
-            Delete my account
+            {t("account.deleteMyAccount")}
           </button>
         )}
       </div>
