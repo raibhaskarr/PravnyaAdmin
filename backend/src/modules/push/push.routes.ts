@@ -24,7 +24,8 @@ const prefsSchema = z.object({
   notifyTherapySlots: z.boolean().optional(),
   notifyLogNudge: z.boolean().optional(),
   notifyWeeklyDigest: z.boolean().optional(),
-  notifyNewFromTherapist: z.boolean().optional()
+  notifyNewFromTherapist: z.boolean().optional(),
+  notifyVisualSchedules: z.boolean().optional()
 }).refine((v) => Object.keys(v).length > 0, { message: "At least one preference must be set" });
 
 parentPushRoutes.get(
@@ -55,7 +56,7 @@ parentPushRoutes.get(
   asyncHandler(async (req, res) => {
     const p = await prisma.parent.findUnique({
       where: { id: req.parent!.id },
-      select: { notifyTherapySlots: true, notifyLogNudge: true, notifyWeeklyDigest: true, notifyNewFromTherapist: true }
+      select: { notifyTherapySlots: true, notifyLogNudge: true, notifyWeeklyDigest: true, notifyNewFromTherapist: true, notifyVisualSchedules: true }
     });
     res.json(p);
   })
@@ -68,7 +69,7 @@ parentPushRoutes.patch(
     const updated = await prisma.parent.update({
       where: { id: req.parent!.id },
       data: req.body,
-      select: { notifyTherapySlots: true, notifyLogNudge: true, notifyWeeklyDigest: true, notifyNewFromTherapist: true }
+      select: { notifyTherapySlots: true, notifyLogNudge: true, notifyWeeklyDigest: true, notifyNewFromTherapist: true, notifyVisualSchedules: true }
     });
     res.json(updated);
   })

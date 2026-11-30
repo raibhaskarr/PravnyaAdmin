@@ -13,7 +13,12 @@ export async function runScheduleReminders(now = new Date()) {
     where: {
       status: "ACTIVE",
       remind: true,
-      kid: { parent: { OR: [{ pushSubscriptions: { some: {} } }, { pushDevices: { some: {} } }] } }
+      kid: {
+        parent: {
+          notifyVisualSchedules: true,
+          OR: [{ pushSubscriptions: { some: {} } }, { pushDevices: { some: {} } }]
+        }
+      }
     },
     select: {
       id: true,

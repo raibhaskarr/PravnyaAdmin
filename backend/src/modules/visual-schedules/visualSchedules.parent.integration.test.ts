@@ -188,6 +188,32 @@ describe("visual schedules: parents", () => {
     assert.equal((await runScheduleReminders(now)).checked, 0);
   });
 
+  test("parent-level notifyVisualSchedules=false blocks all picture-schedule reminders", async () => {
+    const w = await world();
+    const sub = { endpoint: "https://push.example/vs-off", keys: { p256dh: "BPk", auth: "xyz" } };
+    assert.equal((await api().post("/api/parent-push/subscriptions").set(bearer(w.fam.token)).send(sub)).status, 204);
+
+    await parentSchedule(w, { title: "Morning", time: "07:30" });
+
+    const now = new Date();
+    now.setUTCHours(1, 50, 0, 0); // 07:20 IST
+
+    // Default (on): a reminder fires.
+    testPushOutbox.length = 0;
+    const defaultRun = await runScheduleReminders(now);
+    assert.equal(defaultRun.sent, 1);
+
+    // Turn the master off -> the query filters the whole parent out.
+    await prisma.parent.update({ where: { id: w.fam.parent.id }, data: { notifyVisualSchedules: false } });
+    // Also clear today's claim so the test reruns from a clean slate.
+    await prisma.visualScheduleReminder.deleteMany();
+    testPushOutbox.length = 0;
+    const offRun = await runScheduleReminders(now);
+    assert.equal(offRun.checked, 0);
+    assert.equal(offRun.sent, 0);
+    assert.equal(testPushOutbox.length, 0);
+  });
+
   test("deleting the parent's account removes their schedules and photos on a centre's child; the centre's stay", async () => {
     const w = await world();
     const photo = (await api().post(`/api/parent-kids/${w.kid.id}/media`).set(bearer(w.fam.token)).send({ base64: PNG.toString("base64") })).body;
