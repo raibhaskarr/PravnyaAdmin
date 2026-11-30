@@ -8,6 +8,7 @@ import { AppError, badRequest, conflict, notFound } from "../../common/errors/Ap
 import { buildPeriodStats } from "../progress-updates/progressStats";
 import { authorFor } from "../progress-updates/progressUpdates.service";
 import { invitationEmailService } from "../therapist-invitations/invitationEmail.service";
+import { notifyNewFromTherapist } from "../push/therapistBroadcast";
 import { draftPlanWithAi, interpretReport, interpretTurn, templatePlan, type GoalForDraft } from "./homeSessions.ai";
 import { apply, applyReport, InvalidChoice, normalize, startState, summarize, view, type Language, type Report, type RunState, type TrialRecord } from "./homeSessions.engine";
 import type { Plan, Schedule } from "./homeSessions.schemas";
@@ -211,7 +212,13 @@ export const homeSessionsService = {
     const session = await findForStaff(user, id);
     if (session.status !== "DRAFT") throw conflict("Only a draft can be published", "NOT_DRAFT");
     await assertPlanBelongsToKid(session.kidId, session.plan as unknown as Plan);
-    return prisma.homeSession.update({ where: { id }, data: { status: "ACTIVE", publishedAt: new Date() } });
+    const published = await prisma.homeSession.update({ where: { id }, data: { status: "ACTIVE", publishedAt: new Date() } });
+    // PRAVNYA-sourced sessions are the parent's own practice runs; don't notify the parent about
+    // something they started themselves. THERAPIST sessions are what this feature is about.
+    if (published.source === "THERAPIST") {
+      void notifyNewFromTherapist({ kidId: published.kidId, kind: "home-session", resourceId: published.id, title: published.title });
+    }
+    return published;
   },
 
   async archive(user: AuthUser, id: string) {

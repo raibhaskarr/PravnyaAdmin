@@ -191,5 +191,6 @@ export const hi: Partial<Record<TranslationKey, string>> = {
   "notifications.turningOn": "चालू कर रहे हैं…",
   "notifications.beforeTherapy": "थेरेपी से पहले रिमाइंडर",
   "notifications.logNudge": "सेशन लॉग करने की याद",
-  "notifications.weeklyDigest": "साप्ताहिक डायजेस्ट ईमेल"
+  "notifications.weeklyDigest": "साप्ताहिक डायजेस्ट ईमेल",
+  "notifications.newFromTherapist": "आपकी देखभाल टीम से नया"
 };

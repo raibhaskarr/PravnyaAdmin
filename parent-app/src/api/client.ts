@@ -668,10 +668,10 @@ export const api = {
     return request<void>("/parent-push/devices", { token, method: "POST", body });
   },
   getNotificationPrefs(token: string) {
-    return request<{ notifyTherapySlots: boolean; notifyLogNudge: boolean; notifyWeeklyDigest: boolean }>("/parent-push/prefs", { token });
+    return request<{ notifyTherapySlots: boolean; notifyLogNudge: boolean; notifyWeeklyDigest: boolean; notifyNewFromTherapist: boolean }>("/parent-push/prefs", { token });
   },
-  updateNotificationPrefs(token: string, body: { notifyTherapySlots?: boolean; notifyLogNudge?: boolean; notifyWeeklyDigest?: boolean }) {
-    return request<{ notifyTherapySlots: boolean; notifyLogNudge: boolean; notifyWeeklyDigest: boolean }>("/parent-push/prefs", { token, method: "PATCH", body });
+  updateNotificationPrefs(token: string, body: { notifyTherapySlots?: boolean; notifyLogNudge?: boolean; notifyWeeklyDigest?: boolean; notifyNewFromTherapist?: boolean }) {
+    return request<{ notifyTherapySlots: boolean; notifyLogNudge: boolean; notifyWeeklyDigest: boolean; notifyNewFromTherapist: boolean }>("/parent-push/prefs", { token, method: "PATCH", body });
   },
   listSessions(token: string, kidId: string) {
     return request<HomeSessionSummary[]>(`/parent-kids/${kidId}/sessions`, { token });
