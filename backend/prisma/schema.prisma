@@ -453,6 +453,7 @@ model Parent {
   notifyWeeklyDigest  Boolean  @default(true)
   /// Push on a new HomeSession publish, new ProgressUpdate, or shared IepPlan from the care team.
   notifyNewFromTherapist Boolean @default(true)
+  notifyVisualSchedules Boolean @default(true)
   weeklyDigestsSent   WeeklyDigestSent[]
   /// Set when the parent asks to delete their account; cleared if they cancel. After
   /// scheduledPurgeAt (30 days later) the daily purge deletes the account -- see parentAccount.purge.ts.

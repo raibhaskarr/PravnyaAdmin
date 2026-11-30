@@ -193,7 +193,8 @@ export const en = {
   "notifications.beforeTherapy": "Reminders before therapy",
   "notifications.logNudge": "Nudge to log the session",
   "notifications.weeklyDigest": "Weekly digest email",
-  "notifications.newFromTherapist": "New from your care team"
+  "notifications.newFromTherapist": "New from your care team",
+  "notifications.visualSchedules": "Reminders for picture schedules"
 };
 
 export type TranslationKey = keyof typeof en;
