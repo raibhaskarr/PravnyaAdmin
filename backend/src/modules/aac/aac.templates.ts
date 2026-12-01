@@ -9,8 +9,8 @@ type Spec = [string, string, string | null, W] | [string, string, string | null,
 
 export type BuiltInBoard = { key: string; name: { en: string; hi: string }; rows: number; cols: number; pages: { key: string; name: { en: string; hi: string }; cells: (Spec | null)[] }[] };
 
-// "arasaac:5508" and "all done" sit in the same squares on every page, so the child finds them by habit.
-const MORE: Spec = ["arasaac:5508", "और", "arasaac:5508", "describe"];
+// "more" and "all done" sit in the same squares on every page, so the child finds them by habit.
+const MORE: Spec = ["more", "और", "arasaac:5508", "describe"];
 const DONE: Spec = ["all done", "हो गया", "arasaac:5358", "social"];
 
 export const BUILT_IN_BOARDS: BuiltInBoard[] = [
@@ -102,8 +102,8 @@ export const BUILT_IN_BOARDS: BuiltInBoard[] = [
         name: { en: "Home", hi: "होम" },
         cells: [
           ["eat", "खाना", "arasaac:6456", "verb"], ["drink", "पीना", "arasaac:4575", "verb"], MORE, DONE,
-          ["arasaac:4962", "भूख", "arasaac:4962", "describe"], ["arasaac:4963", "प्यास", "arasaac:4963", "describe"], ["arasaac:2300", "गरम", "arasaac:2300", "describe"], ["help", "मदद", "arasaac:32648", "verb"],
-          ["arasaac:2816", "पानी", "arasaac:2816", "noun"], ["arasaac:2445", "दूध", "arasaac:2445", "noun"], ["arasaac:6911", "चावल", "arasaac:6911", "noun"], ["arasaac:2362", "चम्मच", "arasaac:2362", "noun"]
+          ["hungry", "भूख", "arasaac:4962", "describe"], ["thirsty", "प्यास", "arasaac:4963", "describe"], ["hot", "गरम", "arasaac:2300", "describe"], ["help", "मदद", "arasaac:32648", "verb"],
+          ["water", "पानी", "arasaac:2816", "noun"], ["milk", "दूध", "arasaac:2445", "noun"], ["rice", "चावल", "arasaac:6911", "noun"], ["spoon", "चम्मच", "arasaac:2362", "noun"]
         ]
       }
     ]
