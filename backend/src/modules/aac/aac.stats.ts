@@ -65,6 +65,8 @@ export type Stats = {
   topWords: { label: string; count: number; lastAt: string }[];
   /** Hour of day (0-23) -> tap count, summed over the window. */
   byHour: number[];
+  /** Pages the child opened in the window, with tap counts (words only, folders excluded). */
+  pagesVisited: { pageId: string; name: string; words: number }[];
   /** Pages the child hasn't opened in the window. */
   quietPages: { pageId: string; name: string }[];
   /** Cells the child has never tapped (ever). Capped at 20. */
@@ -100,6 +102,13 @@ async function computeStats(boardId: string, kidId: string, windowDays: number, 
   }
   const perDay = [...perDayMap].map(([date, words]) => ({ date, words }));
   const topWords = [...wordCounts].map(([label, v]) => ({ label, count: v.count, lastAt: v.lastAt.toISOString() })).sort((a, b) => b.count - a.count).slice(0, 20);
+  // Pages with a tap count this window. Folder taps are excluded so "visited" means "a word was said there".
+  const pageWordCounts = new Map<string, number>();
+  for (const t of taps) if (t.kind === "word") pageWordCounts.set(t.pageId, (pageWordCounts.get(t.pageId) ?? 0) + 1);
+  const pagesVisited = pages
+    .filter((p) => (pageWordCounts.get(p.id) ?? 0) > 0)
+    .map((p) => ({ pageId: p.id, name: p.name, words: pageWordCounts.get(p.id) ?? 0 }))
+    .sort((a, b) => b.words - a.words);
   const quietPages = pages.filter((p) => !pagesSeen.has(p.id)).map((p) => ({ pageId: p.id, name: p.name }));
 
   // "Never tapped" is an all-time check, not windowed -- the cell might just be new.
@@ -111,7 +120,7 @@ async function computeStats(boardId: string, kidId: string, windowDays: number, 
     activeDays: perDay.filter((d) => d.words > 0).length,
     windowDays
   };
-  return { perDay, topWords, byHour, quietPages: quietPages.slice(0, 10), neverTapped: neverTapped.map((c) => ({ cellId: c.cellId, pageId: c.pageId, pageName: pageName.get(c.pageId) ?? "", label: c.label })), totals };
+  return { perDay, topWords, byHour, pagesVisited, quietPages: quietPages.slice(0, 10), neverTapped: neverTapped.map((c) => ({ cellId: c.cellId, pageId: c.pageId, pageName: pageName.get(c.pageId) ?? "", label: c.label })), totals };
 }
 
 export const aacStatsService = {
@@ -124,13 +133,21 @@ export const aacStatsService = {
     return computeStats(board.id, kidId, windowDays);
   },
 
-  /** Parent: a weekly summary (last 7 days) and the top 10 words. */
+  /** Parent: a weekly summary (last 7 days). Includes daily taps, top words, pages visited,
+   *  and a short list of cells the child hasn't tapped yet. */
   async summaryForParent(parentId: string, kidId: string) {
     await assertOwnsKid(parentId, kidId);
     const board = await prisma.aacBoard.findUnique({ where: { kidId }, select: { id: true } });
     if (!board) return null;
     const s = await computeStats(board.id, kidId, 7);
-    return { perDay: s.perDay, totals: s.totals, topWords: s.topWords.slice(0, 10) };
+    return {
+      perDay: s.perDay,
+      totals: s.totals,
+      topWords: s.topWords.slice(0, 10),
+      pagesVisited: s.pagesVisited,
+      quietPages: s.quietPages,
+      neverTapped: s.neverTapped.slice(0, 8),
+    };
   },
 
   /** Parent: log taps. Rate-limited loosely by the schema (max 300 per call); the client flushes every 20s. */
