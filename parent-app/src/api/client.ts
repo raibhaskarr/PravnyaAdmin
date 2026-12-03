@@ -629,7 +629,16 @@ export const api = {
   },
   /** Weekly stats for the parent (last 7 days, top 10 words). Null when there's no board yet. */
   getAacStats(token: string, kidId: string) {
-    return request<{ stats: { perDay: { date: string; words: number }[]; totals: { words: number; activeDays: number; windowDays: number }; topWords: { label: string; count: number; lastAt: string }[] } | null }>(`/parent-kids/${kidId}/aac-board/stats`, { token });
+    return request<{
+      stats: {
+        perDay: { date: string; words: number }[];
+        totals: { words: number; activeDays: number; windowDays: number };
+        topWords: { label: string; count: number; lastAt: string }[];
+        pagesVisited: { pageId: string; name: string; words: number }[];
+        quietPages: { pageId: string; name: string }[];
+        neverTapped: { cellId: string; pageId: string; pageName: string; label: string }[];
+      } | null;
+    }>(`/parent-kids/${kidId}/aac-board/stats`, { token });
   },
   uploadAudio(token: string, kidId: string, base64: string) {
     return request<{ id: string; url: string }>(`/parent-kids/${kidId}/media/audio`, { token, method: "POST", body: { base64 } });
