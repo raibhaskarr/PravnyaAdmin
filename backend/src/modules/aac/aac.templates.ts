@@ -37,7 +37,7 @@ export const BUILT_IN_BOARDS: BuiltInBoard[] = [
         key: "home",
         name: { en: "Home", hi: "होम" },
         cells: [
-          ["arasaac:6632", "मैं", "arasaac:6632", "pronoun"], ["you", "तुम", null, "pronoun"], ["want", "चाहिए", "arasaac:5441", "verb"], MORE, ["help", "मदद", "arasaac:32648", "verb"], DONE,
+          ["I", "मैं", "arasaac:6632", "pronoun"], ["you", "तुम", null, "pronoun"], ["want", "चाहिए", "arasaac:5441", "verb"], MORE, ["help", "मदद", "arasaac:32648", "verb"], DONE,
           ["go", "चलो", "arasaac:8142", "verb"], ["stop", "रुको", null, "verb"], ["eat", "खाना", "arasaac:6456", "verb"], ["drink", "पीना", "arasaac:4575", "verb"], ["play", "खेलना", "arasaac:6537", "verb"], ["look", "देखो", "arasaac:6564", "verb"],
           ["yes", "हाँ", null, "social"], ["no", "नहीं", null, "social"], ["open", "खोलो", "arasaac:24825", "verb"], ["arasaac:5388", "ऊपर", "arasaac:5388", "describe"], ["arasaac:5355", "नीचे", "arasaac:5355", "describe"], ["arasaac:4581", "अच्छा", "arasaac:4581", "describe"],
           ["arasaac:22620", "क्या", "arasaac:22620", "question"], ["arasaac:7764", "कहाँ", "arasaac:7764", "question"], ["Food", "खाना-पीना", "arasaac:4610", "folder", "arasaac:4610"], ["Toys", "खिलौने", "arasaac:9813", "folder", "arasaac:9813"], ["Feelings", "भावनाएँ", "arasaac:35533", "folder", "feelings"], ["People", "लोग", "arasaac:2392", "folder", "people"]
@@ -72,7 +72,7 @@ export const BUILT_IN_BOARDS: BuiltInBoard[] = [
         name: { en: "People", hi: "लोग" },
         cells: [
           ["Mummy", "मम्मी", "arasaac:2458", "pronoun"], ["Papa", "पापा", "arasaac:2497", "pronoun"], ["arasaac:2423", "भाई", "arasaac:2423", "pronoun"], MORE, ["arasaac:2422", "बहन", "arasaac:2422", "pronoun"], DONE,
-          ["Grandma", "दादी", "arasaac:23710", "pronoun"], ["teacher", "टीचर", "arasaac:2457", "pronoun"], ["arasaac:6632", "मैं", "arasaac:6632", "pronoun"], ["you", "तुम", null, "pronoun"]
+          ["Grandma", "दादी", "arasaac:23710", "pronoun"], ["teacher", "टीचर", "arasaac:2457", "pronoun"], ["I", "मैं", "arasaac:6632", "pronoun"], ["you", "तुम", null, "pronoun"]
         ]
       }
     ]
@@ -137,7 +137,7 @@ export const BUILT_IN_BOARDS: BuiltInBoard[] = [
         cells: [
           ["happy", "खुश", "arasaac:35533", "describe"], ["sad", "उदास", "arasaac:35545", "describe"], ["angry", "गुस्सा", "arasaac:35539", "describe"], ["scared", "डर", "arasaac:35535", "describe"],
           ["tired", "थका", null, "describe"], ["hurts", "दर्द", null, "describe"], ["funny", "मज़ेदार", "arasaac:8593", "describe"], ["excited", "उत्साहित", "arasaac:39090", "describe"],
-          ["arasaac:6632", "मैं", "arasaac:6632", "pronoun"], ["help", "मदद", "arasaac:32648", "verb"], ["hug", "झप्पी", "arasaac:4550", "verb"], DONE
+          ["I", "मैं", "arasaac:6632", "pronoun"], ["help", "मदद", "arasaac:32648", "verb"], ["hug", "झप्पी", "arasaac:4550", "verb"], DONE
         ]
       }
     ]
@@ -186,7 +186,7 @@ export const BUILT_IN_BOARDS: BuiltInBoard[] = [
         key: "home",
         name: { en: "Home", hi: "होम" },
         cells: [
-          ["arasaac:6632", "मैं", "arasaac:6632", "pronoun"], ["help", "मदद", "arasaac:32648", "verb"], ["arasaac:5921", "टॉयलेट", "arasaac:5921", "noun"], ["arasaac:2816", "पानी", "arasaac:2816", "noun"],
+          ["I", "मैं", "arasaac:6632", "pronoun"], ["help", "मदद", "arasaac:32648", "verb"], ["arasaac:5921", "टॉयलेट", "arasaac:5921", "noun"], ["arasaac:2816", "पानी", "arasaac:2816", "noun"],
           ["break", "ब्रेक", "arasaac:6604", "noun"], ["snack", "नाश्ता", "arasaac:2402", "noun"], ["arasaac:5508", "और", "arasaac:5508", "describe"], DONE,
           ["teacher", "टीचर", "arasaac:2457", "pronoun"], ["friend", "दोस्त", null, "pronoun"], ["arasaac:2440", "पेंसिल", "arasaac:2440", "noun"], ["book", "किताब", "arasaac:7141", "noun"],
           ["I don't understand", "समझ नहीं आया", "arasaac:2352", "social"], ["my turn", "मेरी बारी", "arasaac:2752", "social"], ["listen", "सुनो", null, "verb"], ["arasaac:24791", "गाना", "arasaac:24791", "noun"]
@@ -206,7 +206,7 @@ export const BUILT_IN_BOARDS: BuiltInBoard[] = [
         key: "home",
         name: { en: "Home", hi: "होम" },
         cells: [
-          ["arasaac:6632", "मैं", "arasaac:6632", "pronoun"], ["you", "तुम", null, "pronoun"], ["want", "चाहिए", "arasaac:5441", "verb"], MORE,
+          ["I", "मैं", "arasaac:6632", "pronoun"], ["you", "तुम", null, "pronoun"], ["want", "चाहिए", "arasaac:5441", "verb"], MORE,
           ["not", "नहीं", "arasaac:5976", "describe"], ["help", "मदद", "arasaac:32648", "verb"], ["go", "चलो", "arasaac:8142", "verb"], DONE,
           ["Actions", "कर्म", "arasaac:6465", "folder", "actions"], ["Feelings", "भावनाएँ", "arasaac:35533", "folder", "feelings"], ["Body", "शरीर", "arasaac:6473", "folder", "body"], ["Food", "खाना-पीना", "arasaac:6456", "folder", "arasaac:4610"]
         ]
