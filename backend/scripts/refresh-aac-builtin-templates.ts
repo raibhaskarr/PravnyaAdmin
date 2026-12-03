@@ -7,8 +7,13 @@
  * re-runs ensureBuiltInBoards, so the next copy of those templates reflects
  * the current code.
  *
- * Scope of this run (bump by argv if you want to refresh more later):
- *   mealtime:en, mealtime:hi
+ * Scope of this run:
+ *   mealtime:en, mealtime:hi           (English label fix, #40)
+ *   core-24:en, core-24:hi             ("I" pronoun label fix, #42)
+ *   people:en, people:hi               ("I" pronoun label fix, #42)
+ *   bedtime:en, bedtime:hi             ("I" pronoun label fix, #42)
+ *   school-16:en, school-16:hi         ("I" pronoun label fix, #42)
+ *   words-together:en, words-together:hi ("I" pronoun label fix, #42)
  *
  * What this touches
  * - DROPS and re-creates the specified rows in `AacBoardTemplate`.
@@ -31,7 +36,14 @@
 import { prisma } from "../src/config/prisma";
 import { ensureBuiltInBoards } from "../src/modules/aac/aac.service";
 
-const KEYS_TO_REFRESH = ["mealtime:en", "mealtime:hi"] as const;
+const KEYS_TO_REFRESH = [
+  "mealtime:en", "mealtime:hi",
+  "core-24:en", "core-24:hi",
+  "people:en", "people:hi",
+  "bedtime:en", "bedtime:hi",
+  "school-16:en", "school-16:hi",
+  "words-together:en", "words-together:hi",
+] as const;
 
 async function main() {
   const dryRun = process.env.DRY_RUN === "1";
