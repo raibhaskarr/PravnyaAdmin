@@ -32,6 +32,7 @@ const newGoal1 = makeIepGoalCandidate({ title: "Uses 3-word phrases", confidence
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(NOW);
+  mockApi.extractIep.mockReset();
   mockApi.extractIep.mockResolvedValue({ statusUpdates: [update1, update2], newGoals: [newGoal1] });
   mockApi.logEvidence.mockResolvedValue({} as never);
   mockApi.acceptIepGoals.mockResolvedValue({ created: 1, skipped: 0 });
@@ -73,6 +74,8 @@ describe("<IepUpload /> pick + extract", () => {
     const { user } = renderUpload();
     await extract(user);
     expect(screen.getByRole("button", { name: "Reading document..." })).toBeDisabled();
+    // Wait until file reading has reached the pending request before the next test resets its mock.
+    await waitFor(() => expect(mockApi.extractIep).toHaveBeenCalledOnce());
   });
 
   test("AI error result, nothing found, API error and generic error all return to pick with a message", async () => {

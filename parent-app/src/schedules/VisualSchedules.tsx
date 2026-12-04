@@ -270,7 +270,7 @@ export function VisualScheduleView({
   return (
     <div className="flex h-dvh flex-col bg-[var(--pv-bg)]">
       <header className="flex items-center gap-3 border-b border-[var(--pv-border)] bg-[var(--pv-surface)] px-4 py-3">
-        <button type="button" onClick={onClose} aria-label="Close" className="rounded-full p-1 text-[var(--pv-ink-soft)]">
+        <button type="button" onClick={onClose} aria-label={hi ? "बंद करें" : "Close"} className="rounded-full p-1 text-[var(--pv-ink-soft)]">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
             <path d="M15 18l-6-6 6-6" />
           </svg>
@@ -283,7 +283,7 @@ export function VisualScheduleView({
         ) : null}
         {onEdit ? (
           <button type="button" onClick={onEdit} className="text-sm font-semibold text-[var(--pv-ink-soft)]">
-            {schedule.mine ? "Edit" : "Time"}
+            {schedule.mine ? (hi ? "बदलें" : "Edit") : hi ? "समय" : "Time"}
           </button>
         ) : null}
       </header>

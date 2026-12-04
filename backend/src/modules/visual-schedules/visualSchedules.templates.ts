@@ -73,7 +73,7 @@ export const TEMPLATES: Template[] = [
     kind: "ROUTINE",
     title: { en: "Bedtime", hi: "सोने का समय" },
     steps: [
-      { en: "Bath", hi: "नहाओ", symbolId: "arasaac:25843" },
+      { en: "Bath", hi: "नहाओ", symbolId: "arasaac:6058" },
       { en: "Pyjamas", hi: "नाइट सूट", symbolId: "arasaac:2522" },
       { en: "Brush teeth", hi: "ब्रश करो", symbolId: "arasaac:2326" },
       { en: "Quiet time", hi: "शांत समय", symbolId: "arasaac:38050" },
@@ -91,7 +91,7 @@ export const TEMPLATES: Template[] = [
       { en: "Therapy", hi: "थेरेपी", symbolId: "arasaac:6624" },
       { en: "Lunch", hi: "खाना", symbolId: "arasaac:6456" },
       { en: "Play", hi: "खेल", symbolId: "arasaac:6537" },
-      { en: "Bath", hi: "नहाओ", symbolId: "arasaac:25843" },
+      { en: "Bath", hi: "नहाओ", symbolId: "arasaac:6058" },
       { en: "Bed", hi: "बिस्तर", symbolId: "arasaac:25900" }
     ]
   },
@@ -101,7 +101,7 @@ export const TEMPLATES: Template[] = [
     title: { en: "Bath time", hi: "नहाने का समय" },
     steps: [
       { en: "Undress", hi: "कपड़े उतारो", symbolId: "arasaac:11233" },
-      { en: "Step in", hi: "बाथ में बैठो", symbolId: "arasaac:25843" },
+      { en: "Step in", hi: "बाथ में बैठो", symbolId: "arasaac:6058" },
       { en: "Shampoo", hi: "शैम्पू", symbolId: "arasaac:2699" },
       { en: "Soap", hi: "साबुन", symbolId: "arasaac:8094" },
       { en: "Rinse", hi: "पानी डालो", symbolId: "arasaac:34824" },
@@ -159,7 +159,7 @@ export const TEMPLATES: Template[] = [
       { en: "Blow bubbles", hi: "बुलबुले उड़ाओ", symbolId: "arasaac:6945" },
       { en: "Count to 5", hi: "5 तक गिनो", symbolId: "arasaac:2714" },
       { en: "A tight hug", hi: "गले लगाओ", symbolId: "arasaac:4550" },
-      { en: "A drink of water", hi: "पानी पिओ", symbolId: "arasaac:2816" },
+      { en: "A drink of water", hi: "पानी पिओ", symbolId: "arasaac:4768" },
       { en: "Quiet time", hi: "शांत समय", symbolId: "arasaac:38050" },
       { en: "Ready to go", hi: "अब तैयार", symbolId: "arasaac:4581" }
     ]
@@ -211,7 +211,7 @@ export const TEMPLATES: Template[] = [
       { en: "Wake up", hi: "उठो", symbolId: "arasaac:8989" },
       { en: "Brush teeth", hi: "ब्रश करो", symbolId: "arasaac:2326" },
       { en: "Potty", hi: "पॉटी", symbolId: "arasaac:5921" },
-      { en: "Bath", hi: "नहाओ", symbolId: "arasaac:25843" },
+      { en: "Bath", hi: "नहाओ", symbolId: "arasaac:6058" },
       { en: "Towel dry", hi: "पोंछो", symbolId: "arasaac:2593" },
       { en: "Get dressed", hi: "कपड़े पहनो", symbolId: "arasaac:6627" },
       { en: "Milk", hi: "दूध", symbolId: "arasaac:2445" }
@@ -225,7 +225,7 @@ export const TEMPLATES: Template[] = [
       { en: "Uniform on", hi: "यूनिफ़ॉर्म पहनो", symbolId: "arasaac:6627" },
       { en: "Shoes", hi: "जूते", symbolId: "arasaac:2287" },
       { en: "School bag", hi: "स्कूल बैग", symbolId: "arasaac:2475" },
-      { en: "Water bottle", hi: "पानी की बोतल", symbolId: "arasaac:2816" },
+      { en: "Water bottle", hi: "पानी की बोतल", symbolId: "arasaac:38604" },
       { en: "Lunch box", hi: "टिफ़िन", symbolId: "arasaac:39457" },
       { en: "Say bye", hi: "अलविदा", symbolId: "arasaac:4550" },
       { en: "Car or bus", hi: "गाड़ी या बस", symbolId: "arasaac:2262" },
@@ -237,7 +237,7 @@ export const TEMPLATES: Template[] = [
     kind: "ROUTINE",
     title: { en: "Going to the therapy centre", hi: "थेरेपी सेंटर जाना" },
     steps: [
-      { en: "Water bottle", hi: "पानी की बोतल", symbolId: "arasaac:2816" },
+      { en: "Water bottle", hi: "पानी की बोतल", symbolId: "arasaac:38604" },
       { en: "A snack", hi: "थोड़ा सा नाश्ता", symbolId: "arasaac:2402" },
       { en: "Shoes on", hi: "जूते पहनो", symbolId: "arasaac:2287" },
       { en: "Car", hi: "गाड़ी", symbolId: "arasaac:2339" },
@@ -254,11 +254,11 @@ export const TEMPLATES: Template[] = [
     steps: [
       { en: "Sports clothes", hi: "खेल के कपड़े", symbolId: "arasaac:6627" },
       { en: "Shoes", hi: "जूते", symbolId: "arasaac:5991" },
-      { en: "Water bottle", hi: "पानी की बोतल", symbolId: "arasaac:2816" },
+      { en: "Water bottle", hi: "पानी की बोतल", symbolId: "arasaac:38604" },
       { en: "Warm up", hi: "वार्म अप", symbolId: "arasaac:8989" },
       { en: "Play", hi: "खेलो", symbolId: "arasaac:6537" },
       { en: "Short break", hi: "छोटा ब्रेक", symbolId: "arasaac:6604" },
-      { en: "A drink of water", hi: "पानी पिओ", symbolId: "arasaac:2816" },
+      { en: "A drink of water", hi: "पानी पिओ", symbolId: "arasaac:4768" },
       { en: "All done", hi: "हो गया", symbolId: "arasaac:5358" },
       { en: "Home", hi: "घर", symbolId: "arasaac:6964" }
     ]
@@ -300,7 +300,7 @@ export const TEMPLATES: Template[] = [
     title: { en: "A long car journey", hi: "लंबी गाड़ी की यात्रा" },
     steps: [
       { en: "Toilet before we leave", hi: "निकलने से पहले टॉयलेट", symbolId: "arasaac:5921" },
-      { en: "Water and a snack", hi: "पानी और नाश्ता", symbolId: "arasaac:2816" },
+      { en: "Water and a snack", hi: "पानी और नाश्ता", symbolId: "arasaac:4768" },
       { en: "Headphones or a book", hi: "हेडफ़ोन या किताब", symbolId: "arasaac:5915" },
       { en: "Seat belt on", hi: "सीट बेल्ट लगाओ", symbolId: "arasaac:5962" },
       { en: "Driving", hi: "गाड़ी चल रही है", symbolId: "arasaac:6458" },

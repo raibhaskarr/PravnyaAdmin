@@ -14,6 +14,7 @@ import { inflect } from "./grammar";
 const HOLD_MS = 1200;
 
 export function AacTalk({ board, token, kidId, onClose, onEdit }: { board: AacBoard; token?: string; kidId?: string; onClose: () => void; onEdit?: () => void }) {
+  const hi = board.language === "hi";
   const [pageId, setPageId] = useState(board.homePageId);
   const [history, setHistory] = useState<string[]>([]);
   const [sentence, setSentence] = useState<AacCell[]>([]);
@@ -98,7 +99,7 @@ export function AacTalk({ board, token, kidId, onClose, onEdit }: { board: AacBo
           type="button"
           onClick={() => sentence.length && void voice.say(sentence)}
           className="flex min-h-[64px] min-w-0 flex-1 items-center gap-1.5 overflow-x-auto rounded-xl border-2 border-[var(--pv-border)] px-2 text-left"
-          aria-label={sentence.length ? `Say: ${words(sentence).join(" ")}` : "Your words show here"}
+          aria-label={sentence.length ? `${hi ? "बोलें" : "Say"}: ${words(sentence).join(" ")}` : hi ? "आपके शब्द यहाँ दिखेंगे" : "Your words show here"}
         >
           {sentence.length === 0 ? <span className="text-sm text-[var(--pv-ink-faint)]">{board.language === "hi" ? "यहाँ शब्द आएँगे" : "Tap words to talk"}</span> : null}
           {sentence.map((c, i) => (
@@ -109,10 +110,10 @@ export function AacTalk({ board, token, kidId, onClose, onEdit }: { board: AacBo
           ))}
         </button>
         <div className="flex flex-col gap-1">
-          <button type="button" onClick={() => setSentence((s) => s.slice(0, -1))} aria-label="Delete last word" className="flex-1 rounded-lg bg-[var(--pv-surface)] px-3 text-lg">
+          <button type="button" onClick={() => setSentence((s) => s.slice(0, -1))} aria-label={hi ? "आखिरी शब्द हटाएँ" : "Delete last word"} className="flex-1 rounded-lg bg-[var(--pv-surface)] px-3 text-lg">
             ⌫
           </button>
-          <button type="button" onClick={() => setSentence([])} aria-label="Clear" className="flex-1 rounded-lg bg-[var(--pv-surface)] px-3 text-xs font-semibold">
+          <button type="button" onClick={() => setSentence([])} aria-label={hi ? "साफ़ करें" : "Clear"} className="flex-1 rounded-lg bg-[var(--pv-surface)] px-3 text-xs font-semibold">
             {board.language === "hi" ? "साफ़" : "Clear"}
           </button>
         </div>
@@ -139,11 +140,11 @@ export function AacTalk({ board, token, kidId, onClose, onEdit }: { board: AacBo
             setHistory([]);
           }}
           className="rounded-lg bg-white px-3 py-2 text-sm font-semibold disabled:opacity-30"
-          aria-label="Home page"
+          aria-label={hi ? "मुख्य पेज" : "Home page"}
         >
           🏠
         </button>
-        <nav className="min-w-0 flex-1 overflow-x-auto text-center text-sm font-semibold" aria-label="Pages visited">
+        <nav className="min-w-0 flex-1 overflow-x-auto text-center text-sm font-semibold" aria-label={hi ? "देखे गए पेज" : "Pages visited"}>
           {history.map((id, i) => {
             const p = board.pages.find((x) => x.id === id);
             if (!p) return null;
@@ -168,11 +169,11 @@ export function AacTalk({ board, token, kidId, onClose, onEdit }: { board: AacBo
         </nav>
         {onEdit ? (
           <button type="button" {...holdProps("edit", onEdit)} className={`rounded-lg px-3 py-2 text-xs font-semibold ${holding === "edit" ? "bg-[var(--pv-green-100)]" : "bg-white"}`}>
-            {holding === "edit" ? "Keep holding…" : "Hold to edit"}
+            {holding === "edit" ? (hi ? "दबाए रखें…" : "Keep holding…") : hi ? "बदलें: दबाए रखें" : "Hold to edit"}
           </button>
         ) : null}
-        <button type="button" {...holdProps("exit", onClose)} className={`rounded-lg px-3 py-2 text-xs font-semibold ${holding === "exit" ? "bg-[var(--pv-green-100)]" : "bg-white"}`} aria-label="Hold to close">
-          {holding === "exit" ? "Keep holding…" : "Hold to close"}
+        <button type="button" {...holdProps("exit", onClose)} className={`rounded-lg px-3 py-2 text-xs font-semibold ${holding === "exit" ? "bg-[var(--pv-green-100)]" : "bg-white"}`} aria-label={hi ? "बंद करें: दबाए रखें" : "Hold to close"}>
+          {holding === "exit" ? (hi ? "दबाए रखें…" : "Keep holding…") : hi ? "बंद करें: दबाए रखें" : "Hold to close"}
         </button>
       </div>
 
@@ -184,7 +185,7 @@ export function AacTalk({ board, token, kidId, onClose, onEdit }: { board: AacBo
           const cell = cellsForPage.find((c) => c.row === row && c.col === col);
           if (!cell || cell.hidden) return <span key={i} aria-hidden="true" />;
           return (
-            <button key={i} type="button" onClick={() => tap(cell)} className="min-h-0 min-w-0 active:scale-95" aria-label={cell.kind === "folder" ? `${cell.label} (opens a page)` : cell.label}>
+            <button key={i} type="button" onClick={() => tap(cell)} className="min-h-0 min-w-0 active:scale-95" aria-label={cell.kind === "folder" ? `${cell.label} (${hi ? "पेज खोलें" : "opens a page"})` : cell.label}>
               <CellFace cell={cell} />
             </button>
           );
