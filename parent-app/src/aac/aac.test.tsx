@@ -105,10 +105,12 @@ describe("the child's talking board", () => {
   test("Hindi boards speak Hindi; closing needs a press-and-hold", () => {
     vi.useFakeTimers();
     const onClose = vi.fn();
-    render(<AacTalk board={board({ language: "hi" })} onClose={onClose} />);
+    render(<AacTalk board={board({ language: "hi" })} onClose={onClose} onEdit={() => {}} />);
+    expect(screen.getByRole("button", { name: "बदलें: दबाए रखें" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "आखिरी शब्द हटाएँ" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "want" }));
     expect(spoken[0].lang).toBe("hi-IN");
-    const close = screen.getByRole("button", { name: "Hold to close" });
+    const close = screen.getByRole("button", { name: "बंद करें: दबाए रखें" });
     fireEvent.click(close);
     expect(onClose).not.toHaveBeenCalled();
     fireEvent.pointerDown(close);

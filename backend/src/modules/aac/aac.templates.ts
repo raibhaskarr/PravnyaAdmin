@@ -48,7 +48,7 @@ export const BUILT_IN_BOARDS: BuiltInBoard[] = [
         name: { en: "Food", hi: "खाना-पीना" },
         cells: [
           ["arasaac:2462", "सेब", "arasaac:2462", "noun"], ["arasaac:2530", "केला", "arasaac:2530", "noun"], ["biscuit", "बिस्कुट", "arasaac:2402", "noun"], MORE, ["arasaac:6911", "चावल", "arasaac:6911", "noun"], DONE,
-          ["arasaac:2494", "रोटी", "arasaac:2494", "noun"], ["arasaac:2445", "दूध", "arasaac:2445", "noun"], ["arasaac:2816", "पानी", "arasaac:2816", "noun"], ["juice", "जूस", "arasaac:11403", "noun"], ["arasaac:2300", "गरम", "arasaac:2300", "describe"], ["eat", "खाना", "arasaac:6456", "verb"]
+          ["arasaac:2494", "रोटी", "arasaac:2494", "noun"], ["arasaac:2445", "दूध", "arasaac:2445", "noun"], ["water", "पानी", "arasaac:4768", "noun"], ["juice", "जूस", "arasaac:11403", "noun"], ["arasaac:2300", "गरम", "arasaac:2300", "describe"], ["eat", "खाना", "arasaac:6456", "verb"]
         ]
       },
       {
@@ -103,7 +103,7 @@ export const BUILT_IN_BOARDS: BuiltInBoard[] = [
         cells: [
           ["eat", "खाना", "arasaac:6456", "verb"], ["drink", "पीना", "arasaac:4575", "verb"], MORE, DONE,
           ["hungry", "भूख", "arasaac:4962", "describe"], ["thirsty", "प्यास", "arasaac:4963", "describe"], ["hot", "गरम", "arasaac:2300", "describe"], ["help", "मदद", "arasaac:32648", "verb"],
-          ["water", "पानी", "arasaac:2816", "noun"], ["milk", "दूध", "arasaac:2445", "noun"], ["rice", "चावल", "arasaac:6911", "noun"], ["spoon", "चम्मच", "arasaac:2362", "noun"]
+          ["water", "पानी", "arasaac:4768", "noun"], ["milk", "दूध", "arasaac:2445", "noun"], ["rice", "चावल", "arasaac:6911", "noun"], ["spoon", "चम्मच", "arasaac:2362", "noun"]
         ]
       }
     ]
@@ -170,7 +170,7 @@ export const BUILT_IN_BOARDS: BuiltInBoard[] = [
         name: { en: "Home", hi: "होम" },
         cells: [
           ["brush teeth", "ब्रश", "arasaac:2326", "verb"], ["arasaac:2522", "नाइट सूट", "arasaac:2522", "noun"], ["book", "किताब", "arasaac:7141", "noun"],
-          ["arasaac:2816", "पानी", "arasaac:2816", "noun"], ["song", "गाना", "arasaac:24791", "noun"], ["hug", "झप्पी", "arasaac:4550", "verb"],
+          ["water", "पानी", "arasaac:4768", "noun"], ["song", "गाना", "arasaac:24791", "noun"], ["hug", "झप्पी", "arasaac:4550", "verb"],
           ["light off", "लाइट बंद", "arasaac:8619", "verb"], ["bed", "बिस्तर", "arasaac:25900", "noun"], DONE
         ]
       }
@@ -186,7 +186,7 @@ export const BUILT_IN_BOARDS: BuiltInBoard[] = [
         key: "home",
         name: { en: "Home", hi: "होम" },
         cells: [
-          ["I", "मैं", "arasaac:6632", "pronoun"], ["help", "मदद", "arasaac:32648", "verb"], ["arasaac:5921", "टॉयलेट", "arasaac:5921", "noun"], ["arasaac:2816", "पानी", "arasaac:2816", "noun"],
+          ["I", "मैं", "arasaac:6632", "pronoun"], ["help", "मदद", "arasaac:32648", "verb"], ["arasaac:5921", "टॉयलेट", "arasaac:5921", "noun"], ["water", "पानी", "arasaac:4768", "noun"],
           ["break", "ब्रेक", "arasaac:6604", "noun"], ["snack", "नाश्ता", "arasaac:2402", "noun"], ["arasaac:5508", "और", "arasaac:5508", "describe"], DONE,
           ["teacher", "टीचर", "arasaac:2457", "pronoun"], ["friend", "दोस्त", null, "pronoun"], ["arasaac:2440", "पेंसिल", "arasaac:2440", "noun"], ["book", "किताब", "arasaac:7141", "noun"],
           ["I don't understand", "समझ नहीं आया", "arasaac:2352", "social"], ["my turn", "मेरी बारी", "arasaac:2752", "social"], ["listen", "सुनो", null, "verb"], ["arasaac:24791", "गाना", "arasaac:24791", "noun"]
@@ -242,7 +242,7 @@ export const BUILT_IN_BOARDS: BuiltInBoard[] = [
         key: "arasaac:4610",
         name: { en: "Food", hi: "खाना-पीना" },
         cells: [
-          ["arasaac:2445", "दूध", "arasaac:2445", "noun"], ["arasaac:2816", "पानी", "arasaac:2816", "noun"], ["arasaac:6911", "चावल", "arasaac:6911", "noun"], MORE,
+          ["arasaac:2445", "दूध", "arasaac:2445", "noun"], ["water", "पानी", "arasaac:4768", "noun"], ["arasaac:6911", "चावल", "arasaac:6911", "noun"], MORE,
           ["arasaac:2494", "ब्रेड", "arasaac:2494", "noun"], ["chapati", "रोटी", "arasaac:2494", "noun"], ["arasaac:2462", "सेब", "arasaac:2462", "noun"], DONE,
           ["arasaac:2530", "केला", "arasaac:2530", "noun"], ["biscuit", "बिस्कुट", "arasaac:2402", "noun"], ["arasaac:2427", "अंडा", "arasaac:2427", "noun"], ["juice", "जूस", "arasaac:11403", "noun"]
         ]

@@ -167,6 +167,12 @@ describe("schedules at the right time", () => {
     expect(onOpen).toHaveBeenCalledWith("now");
   });
 
+  test("Hindi schedule controls are localized", () => {
+    render(<VisualScheduleView schedule={schedule({ language: "hi", mine: true })} onClose={() => {}} onEdit={() => {}} />);
+    expect(screen.getByRole("button", { name: "बंद करें" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "बदलें" })).toBeInTheDocument();
+  });
+
   test("opening and finishing a schedule are recorded (that's how its usual time is learned)", async () => {
     const user = userEvent.setup();
     mockApi.recordScheduleUse.mockResolvedValue({ ok: true });
