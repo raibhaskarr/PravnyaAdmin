@@ -47,6 +47,7 @@ import { parentTherapistQuestionsRoutes, staffTherapistQuestionsRoutes } from ".
 import { symbolsRoutes } from "./modules/symbols/symbols.routes";
 import { visualSchedulesRoutes, parentVisualSchedulesRoutes } from "./modules/visual-schedules/visualSchedules.routes";
 import { scheduleTemplatesRoutes, parentScheduleTemplatesRoutes } from "./modules/visual-schedules/scheduleTemplates.routes";
+import { betaInterestAdminRoutes, publicBetaInterestRoutes } from "./modules/beta-interest/betaInterest.routes";
 
 export function createApp() {
   const app = express();
@@ -88,6 +89,9 @@ export function createApp() {
       res.status(503).json({ ok: false, error: error instanceof Error ? error.message : "unknown error" });
     }
   });
+
+  app.use("/api/public/beta-interest", publicBetaInterestRoutes);
+  app.use("/api/admin/beta-interests", betaInterestAdminRoutes);
 
   app.use("/api/auth", authRoutes);
   app.use("/api/tenants", tenantsRoutes);
