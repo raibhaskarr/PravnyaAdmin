@@ -1,5 +1,23 @@
 export type UserRole = "SUPERADMIN" | "TENANT_ADMIN" | "THERAPIST" | "VIEWER";
 
+export type BetaInterestStatus = "NEW" | "CONTACTED" | "QUALIFIED" | "INVITED" | "CLOSED";
+export type BetaInterest = {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  interest: string;
+  location: string;
+  workflow: string;
+  feedback: string;
+  source: string;
+  status: BetaInterestStatus;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+export type BetaInterestListResponse = { total: number; page: number; pageSize: number; items: BetaInterest[] };
+
 export type AuthUser = {
   id: string;
   email: string;

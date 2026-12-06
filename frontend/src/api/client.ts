@@ -60,6 +60,7 @@ import type {
   AacCell,
   AacTemplate,
   SymbolResult
+  ,BetaInterest, BetaInterestListResponse, BetaInterestStatus
 } from "./types";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? (import.meta.env.DEV ? "http://localhost:4011" : "");
@@ -131,6 +132,17 @@ async function request<T>(path: string, options: { token?: string; method?: stri
 export const api = {
   login(email: string, password: string) {
     return request<{ token: string; user: AuthUser }>("/auth/login", { method: "POST", body: { email, password } });
+  },
+
+  listBetaInterests(token: string, params: { status?: BetaInterestStatus; search?: string; page?: number; pageSize?: number } = {}) {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => { if (value !== undefined && value !== "") qs.set(key, String(value)); });
+    const query = qs.toString();
+    return request<BetaInterestListResponse>(`/admin/beta-interests${query ? `?${query}` : ""}`, { token });
+  },
+
+  updateBetaInterest(token: string, interestId: string, patch: { status?: BetaInterestStatus; notes?: string | null }) {
+    return request<BetaInterest>(`/admin/beta-interests/${interestId}`, { token, method: "PATCH", body: patch });
   },
 
   // Tenants (superadmin)
