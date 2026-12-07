@@ -135,10 +135,19 @@ describe("<CentrePicker />", () => {
     expect(input).toHaveValue(CENTRE_B.name);
   });
 
-  // BUG: neither listCentres() nor createCentre() failures are handled -- handleCreate has
-  // try/finally with no catch, and the list fetch has no .catch, so a failure is an unhandled
-  // promise rejection and the parent sees no feedback (the "Adding..." just reverts). Can't be
-  // written as a passing/failing assertion without the unhandled rejection failing the run.
-  test.todo("BUG: a failed 'add new centre' shows an error instead of an unhandled rejection");
-  test.todo("BUG: a failed centre-list fetch is handled (no unhandled rejection)");
+  test("a failed add shows an error and returns to an enabled state", async () => {
+    mockApi.createCentre.mockRejectedValue(new Error("offline"));
+    const { user, input } = renderPicker();
+    await user.type(input, "New Centre");
+    await user.click(screen.getByRole("button", { name: /as a new centre/ }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't add that centre");
+    expect(screen.getByRole("button", { name: /as a new centre/ })).toBeEnabled();
+  });
+
+  test("a failed centre-list fetch shows an error instead of an unhandled rejection", async () => {
+    mockApi.listCentres.mockRejectedValue(new Error("offline"));
+    const { input } = renderPicker();
+    await userEvent.setup().click(input);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't load centres");
+  });
 });

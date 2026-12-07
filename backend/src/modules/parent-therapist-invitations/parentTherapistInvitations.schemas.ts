@@ -10,7 +10,7 @@ export const parentUnlinkTherapistParamsSchema = z.object({ kidId: z.string().uu
 // -- kept as its own definition, not imported, same convention as parentCreateEvidenceSchema vs
 // createEvidenceSchema.
 export const inviteTherapistSchema = z.object({
-  email: z.string().email(),
+  email: z.string().email().transform((email) => email.trim().toLowerCase()),
   disciplineIds: z.array(z.string().uuid()).default([])
 });
 

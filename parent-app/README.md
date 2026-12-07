@@ -1,6 +1,6 @@
 # Pravnya parent-app
 
-The parent-facing frontend for Pravnya, deployed at `app2.pravnya.com`. Talks to the same shared
+The parent-facing frontend for Pravnya, deployed at `app.pravnya.com`. Talks to the same shared
 backend as the admin panel (`frontend/`), proxied through nginx at `/api/` on the same origin.
 
 ## Deployment
@@ -9,7 +9,7 @@ Fully automated — a push to `main` that touches `parent-app/**` is all it take
 
 - `.github/workflows/ci.yml`'s `parent-app` job typechecks (`npx tsc -b`) on every push and PR.
 - `.github/workflows/deploy-parent-app.yml` builds (`VITE_API_BASE_URL=""`), packages, and ships
-  the result to `app2.pravnya.com` via SSH, running `~/apps/deploy-parent-app.sh` on the deploy
+  the result to `app.pravnya.com` via SSH, running `~/apps/deploy-parent-app.sh` on the deploy
   server (not tracked in this repo, same convention as every other `~/apps/deploy-*.sh` script).
 
 Both are path-filtered to `parent-app/**` (plus the deploy workflow's own file), so a backend- or

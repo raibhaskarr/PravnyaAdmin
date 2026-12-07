@@ -20,6 +20,14 @@ export const parentKidsService = {
     if (!env.RETAIL_TENANT_ID) {
       throw new AppError(500, "RETAIL_TENANT_NOT_CONFIGURED", "Self-registration isn't fully configured yet. Contact support.");
     }
+    // The onboarding endpoint is intentionally idempotent: a retry, refresh, or back-navigation
+    // must not create a second child for the same parent.
+    const existing = await prisma.kid.findFirst({
+      where: { parentId },
+      orderBy: { createdAt: "asc" },
+      select: { id: true, firstName: true, lastName: true, dob: true, gender: true }
+    });
+    if (existing) return existing;
     const { firstName, lastName } = splitName(input.name);
     return prisma.kid.create({
       data: {

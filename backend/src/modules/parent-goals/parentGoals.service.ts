@@ -46,6 +46,11 @@ export const parentGoalsService = {
     // silently log evidence against the wrong kid's goal.
     if (!goal || goal.kidId !== kidId) throw notFound("Goal not found");
 
+    if (input.centreId) {
+      const centre = await prisma.centre.findUnique({ where: { id: input.centreId }, select: { id: true } });
+      if (!centre) throw notFound("Centre not found");
+    }
+
     let goalItemId = input.goalItemId;
     if (!goalItemId) {
       const customText = input.newItemCustomText?.trim() || null;

@@ -20,7 +20,7 @@ const OPTIONS: { value: string; labelKey: TranslationKey }[] = [
 // kid this step creates (that's why kidId gets stored here, not just the create confirmation).
 export function ChildGender() {
   const t = useT();
-  const { draft, patchDraft, goNext, skipStep, token, setKidId } = useOnboarding();
+  const { draft, patchDraft, goNext, skipStep, token, kidId, setKidId } = useOnboarding();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const firstName = draft.childName.trim().split(" ")[0] || t("common.yourChild");
@@ -29,12 +29,18 @@ export function ChildGender() {
     setError("");
     setSubmitting(true);
     try {
-      const kid = await api.createFirstKid(token!, {
-        name: draft.childName,
-        dob: new Date(draft.childDob).toISOString(),
-        ...(gender ? { gender } : {})
-      });
-      setKidId(kid.id);
+      if (kidId) {
+        // Going back during onboarding must update the existing child, not create a second one.
+        // Skipping after a child already exists leaves its previously selected gender unchanged.
+        if (gender) await api.updateKid(token!, kidId, { gender });
+      } else {
+        const kid = await api.createFirstKid(token!, {
+          name: draft.childName,
+          dob: new Date(draft.childDob).toISOString(),
+          ...(gender ? { gender } : {})
+        });
+        setKidId(kid.id);
+      }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Couldn't save that. Try again.");
       setSubmitting(false);

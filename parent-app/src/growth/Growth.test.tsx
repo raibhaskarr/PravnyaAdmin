@@ -83,7 +83,7 @@ describe("buildGrowthGoals -- trend + status phrase", () => {
   // BUG: the code comment says "first-seen display label wins", but Map#set on an existing key
   // overwrites the value, so the LAST label seen for a centre id is displayed. Only matters if the
   // same centre id comes back with different names (e.g. a centre renamed after older evidence).
-  test.fails("BUG: environments use the first-seen label for a centre id", () => {
+  test("environments use the first-seen label for a centre id", () => {
     const goal = goalWithEvidence([
       { centre: CENTRE_A, logDate: d(1) },
       { centre: { ...CENTRE_A, name: "Sunny Steps (renamed)" }, logDate: d(2) }

@@ -154,7 +154,10 @@ export function buildGrowthGoals(goals: Goal[]): GrowthGoalView[] {
     // Deduped by the stable key (see environmentKey), first-seen display label wins -- distinctness
     // can't be fooled by a casing/typo variant of the same real centre.
     const envLabelByKey = new Map<string, string>();
-    for (const e of sorted) envLabelByKey.set(environmentKey(e.centre), environmentLabel(e.centre));
+    for (const e of sorted) {
+      const key = environmentKey(e.centre);
+      if (!envLabelByKey.has(key)) envLabelByKey.set(key, environmentLabel(e.centre));
+    }
     const environments = [...envLabelByKey.values()];
 
     const half = Math.max(1, Math.floor(sorted.length / 2));
