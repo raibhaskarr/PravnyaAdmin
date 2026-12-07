@@ -60,7 +60,7 @@ import type {
   AacCell,
   AacTemplate,
   SymbolResult
-  ,BetaInterest, BetaInterestListResponse, BetaInterestStatus
+  ,BetaInterest, BetaInterestListResponse, BetaInterestStatus, ContactSubmission, ContactSubmissionListResponse, ContactSubmissionStatus
 } from "./types";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? (import.meta.env.DEV ? "http://localhost:4011" : "");
@@ -143,6 +143,17 @@ export const api = {
 
   updateBetaInterest(token: string, interestId: string, patch: { status?: BetaInterestStatus; notes?: string | null }) {
     return request<BetaInterest>(`/admin/beta-interests/${interestId}`, { token, method: "PATCH", body: patch });
+  },
+
+  listContactSubmissions(token: string, params: { status?: ContactSubmissionStatus; search?: string; page?: number; pageSize?: number } = {}) {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => { if (value !== undefined && value !== "") qs.set(key, String(value)); });
+    const query = qs.toString();
+    return request<ContactSubmissionListResponse>(`/admin/contact-submissions${query ? `?${query}` : ""}`, { token });
+  },
+
+  updateContactSubmission(token: string, submissionId: string, patch: { status?: ContactSubmissionStatus; notes?: string | null }) {
+    return request<ContactSubmission>(`/admin/contact-submissions/${submissionId}`, { token, method: "PATCH", body: patch });
   },
 
   // Tenants (superadmin)

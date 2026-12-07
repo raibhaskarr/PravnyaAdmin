@@ -30,6 +30,7 @@ function navItemsForRole(role: AuthUser["role"]): NavItem[] {
       { to: "/admin/poc-review", label: "AI Tagging POC", icon: "pi pi-chart-line" },
       { to: "/admin/superadmins", label: "Superadmins", icon: "pi pi-shield" },
       { to: "/admin/beta-interests", label: "Beta interest", icon: "pi pi-list" },
+      { to: "/admin/contact-submissions", label: "Contact Us", icon: "pi pi-envelope" },
       { to: "/manual", label: "Manual", icon: "pi pi-book" }
     ];
   }

@@ -18,6 +18,7 @@ import { PocReviewPage } from "./pages/admin/PocReviewPage";
 import { SuperadminsPage } from "./pages/admin/SuperadminsPage";
 import { AccountPage } from "./pages/admin/AccountPage";
 import { BetaInterestsPage } from "./pages/admin/BetaInterestsPage";
+import { ContactSubmissionsPage } from "./pages/admin/ContactSubmissionsPage";
 import { DisciplinesPage } from "./pages/tenant/DisciplinesPage";
 import { TherapistsPage } from "./pages/tenant/TherapistsPage";
 import { TherapistDetailPage } from "./pages/tenant/TherapistDetailPage";
@@ -53,6 +54,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
               <Route path="/admin/superadmins" element={<SuperadminsPage />} />
               <Route path="/admin/account" element={<AccountPage />} />
               <Route path="/admin/beta-interests" element={<BetaInterestsPage />} />
+              <Route path="/admin/contact-submissions" element={<ContactSubmissionsPage />} />
             </Route>
           </Route>
 
