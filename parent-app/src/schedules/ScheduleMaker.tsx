@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { api, ApiError, assetUrl, type ScheduleFields, type ScheduleKind, type SchedulePicture, type ScheduleTemplate, type SymbolResult, type VisualScheduleStep } from "../api/client";
 import { shrinkPhoto } from "../log/shrinkPhoto";
+import { ResilientImage } from "../components/ResilientImage";
 import { SYMBOL_CREDIT } from "./VisualSchedules";
 
 // The parent makes a picture schedule: they describe it (typed, or said out loud), Pravnya drafts
@@ -106,7 +107,7 @@ export function PicturePicker({ token, kidId, initialQuery, onPick, onClose }: {
         <div className="grid min-h-0 grid-cols-3 gap-2 overflow-y-auto">
           {results.map((s) => (
             <button key={s.id} type="button" onClick={() => onPick({ kind: "symbol", symbolId: s.id, url: s.url })} className="flex flex-col items-center gap-1 rounded-xl border border-[var(--pv-border)] bg-white p-2">
-              <img src={s.url} alt="" loading="lazy" className="h-16 w-16 object-contain" />
+              <ResilientImage src={s.url} alt="" loading="lazy" className="h-16 w-16 object-contain" />
               <span className="text-xs text-[var(--pv-ink-soft)]">{s.label}</span>
             </button>
           ))}
@@ -197,7 +198,7 @@ export function ScheduleEditor({
                   <span className="w-10 text-center text-sm font-bold text-[var(--pv-ink-soft)]">{head(i)}</span>
                   <button type="button" onClick={() => setPicking(i)} aria-label={`Picture for step ${i + 1}`} className="flex-shrink-0">
                     {s.picture ? (
-                      <img src={assetUrl(s.picture.url)} alt="" className="h-14 w-14 rounded-lg bg-white object-contain" />
+                      <ResilientImage src={assetUrl(s.picture.url)} alt="" className="h-14 w-14 rounded-lg bg-white object-contain" />
                     ) : (
                       <span className="flex h-14 w-14 items-center justify-center rounded-lg border border-dashed border-[var(--pv-border)] text-xs text-[var(--pv-ink-faint)]">+ Picture</span>
                     )}
@@ -427,7 +428,7 @@ export function ScheduleMaker({ token, kidId, kidName, onSaved, onCancel }: { to
               <button key={t.id} type="button" disabled={busy} onClick={() => pickTemplate(t)} className="flex items-center gap-3 rounded-2xl border border-[var(--pv-border)] bg-[var(--pv-surface)] p-3 text-left">
                 <div className="flex flex-shrink-0 gap-1">
                   {t.steps.slice(0, 3).map((s) =>
-                    s.picture ? <img key={s.key} src={assetUrl(s.picture.url)} alt="" className="h-9 w-9 rounded bg-white object-contain" /> : <span key={s.key} className="h-9 w-9 rounded bg-[var(--pv-green-100)]" />
+                    s.picture ? <ResilientImage key={s.key} src={assetUrl(s.picture.url)} alt="" className="h-9 w-9 rounded bg-white object-contain" /> : <span key={s.key} className="h-9 w-9 rounded bg-[var(--pv-green-100)]" />
                   )}
                 </div>
                 <div className="min-w-0">

@@ -2,7 +2,7 @@
 // what the talking board needs so it works without a connection:
 // - the app itself: pages network-first (always the newest when online), built files cache-first
 //   (their names change with every build);
-// - Mulberry symbol pictures: cache-first (they never change);
+// - Mulberry and ARASAAC symbol pictures: cache-first (they never change);
 // - photos (/api/media/...): network-first, so the server still checks who's asking every time;
 //   the copy is only used offline, on the device that was allowed to load it. Cleared on sign-out.
 const SHELL = "pv-shell-v1";
@@ -58,7 +58,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(networkFirst(req, SHELL, "/"));
   } else if (url.origin === self.location.origin && url.pathname.startsWith("/assets/")) {
     event.respondWith(cacheFirst(req, ASSETS));
-  } else if (url.hostname === "cdn.jsdelivr.net" && url.pathname.includes("/mulberry-symbols")) {
+  } else if ((url.hostname === "cdn.jsdelivr.net" && url.pathname.includes("/mulberry-symbols")) || (url.hostname === "static.arasaac.org" && url.pathname.startsWith("/pictograms/"))) {
     event.respondWith(cacheFirst(req, SYMBOLS));
   } else if (url.pathname.startsWith("/api/media/")) {
     // The link changes every 15 minutes; the photo doesn't. Keyed without the link's query.

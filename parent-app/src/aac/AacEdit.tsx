@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { api, ApiError, type AacBoardFields, type AacCell, type AacPage } from "../api/client";
 import { PicturePicker } from "../schedules/ScheduleMaker";
+import { SYMBOL_CREDIT } from "../schedules/VisualSchedules";
 import { CellFace, WORD_CLASSES } from "./shared";
 import { MAX_RECORDING_MS, useBoardVoice, useRecorder } from "./voice";
 
@@ -160,6 +161,7 @@ export function AacEdit({
         </button>
       </div>
       <p className="px-3 text-xs text-[var(--pv-ink-faint)]">Tap a button to change it, or an empty square to add one. Faded buttons are hidden from your child for now.</p>
+      <p className="px-3 pt-1 text-[0.65rem] text-[var(--pv-ink-faint)]">{SYMBOL_CREDIT}</p>
       <div className="grid min-h-0 flex-1 gap-1.5 p-3" style={{ gridTemplateColumns: `repeat(${b.cols}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${b.rows}, minmax(0, 1fr))` }}>
         {Array.from({ length: b.rows * b.cols }, (_, i) => {
           const row = Math.floor(i / b.cols);
