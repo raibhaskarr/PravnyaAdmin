@@ -460,6 +460,13 @@ export const api = {
     return request<ParentProfile>("/parent-auth/me", { token });
   },
   createFirstKid(token: string, input: { name: string; dob: string; gender?: string }) {
+    return request<{ id: string; firstName: string; lastName: string; dob: string | null; gender: string | null }>("/parent-kids/first", {
+      token,
+      method: "POST",
+      body: input
+    });
+  },
+  createKid(token: string, input: { name: string; dob: string; gender?: string }) {
     return request<{ id: string; firstName: string; lastName: string; dob: string | null; gender: string | null }>("/parent-kids", {
       token,
       method: "POST",

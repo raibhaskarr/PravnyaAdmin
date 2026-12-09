@@ -28,6 +28,13 @@ export const parentKidsService = {
       select: { id: true, firstName: true, lastName: true, dob: true, gender: true }
     });
     if (existing) return existing;
+    return this.createKid(input, parentId);
+  },
+
+  async createKid(input: CreateParentKidInput, parentId: string) {
+    if (!env.RETAIL_TENANT_ID) {
+      throw new AppError(500, "RETAIL_TENANT_NOT_CONFIGURED", "Self-registration isn't fully configured yet. Contact support.");
+    }
     const { firstName, lastName } = splitName(input.name);
     return prisma.kid.create({
       data: {

@@ -54,6 +54,17 @@ describe("parent kids", () => {
   });
 
   describe("POST /", () => {
+    test("the onboarding /first endpoint is idempotent, while the normal endpoint can add children", async () => {
+      const w = await world();
+      const body = { name: "Maya Rose", dob: DOB };
+      const first = await api().post("/api/parent-kids/first").set(bearer(w.a.token)).send(body);
+      const retry = await api().post("/api/parent-kids/first").set(bearer(w.a.token)).send(body);
+      assert.equal(first.status, 201);
+      assert.equal(retry.status, 201);
+      assert.equal(retry.body.id, first.body.id);
+      assert.equal(await prisma.kid.count({ where: { parentId: w.a.parent.id } }), 1);
+    });
+
     test("creates a kid in the retail tenant owned by the caller, splitting the name", async () => {
       const w = await world();
       const res = await api().post("/api/parent-kids").set(bearer(w.a.token)).send({ name: "Maya Rose Testchild", dob: DOB, gender: "Female" });

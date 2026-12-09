@@ -16,11 +16,20 @@ parentKidsRoutes.get(
   })
 );
 
+// Onboarding retries and back-navigation must be idempotent. Additional children use POST /.
+parentKidsRoutes.post(
+  "/first",
+  validateRequest({ body: createParentKidSchema }),
+  asyncHandler(async (req, res) => {
+    res.status(201).json(await parentKidsService.createFirstKid(req.parent!.id, req.body));
+  })
+);
+
 parentKidsRoutes.post(
   "/",
   validateRequest({ body: createParentKidSchema }),
   asyncHandler(async (req, res) => {
-    res.status(201).json(await parentKidsService.createFirstKid(req.parent!.id, req.body));
+    res.status(201).json(await parentKidsService.createKid(req.body, req.parent!.id));
   })
 );
 
