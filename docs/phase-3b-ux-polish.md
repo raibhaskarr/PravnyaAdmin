@@ -6,6 +6,7 @@
 - Refined the admin shell with stronger page hierarchy, spacing, active navigation treatment, and a softer working background.
 - Improved table readability with clearer headers, row spacing, hover feedback, borders, and rounded surfaces.
 - Applied consistent surface treatment to cards, forms, and callouts so therapist and centre workflows feel like one product.
+- Added role-specific summary cards: Superadmins see centre health at a glance, while centre staff see caseload, parent-link, and therapist-assignment coverage before the Kids table.
 
 ## Design direction
 
