@@ -316,7 +316,7 @@ describe("<LogSession /> -- photo mode", () => {
   // BUG: the unmount cleanup effect has [] deps, so it closes over the INITIAL (null)
   // photoPreviewUrl/audioUrl and never revokes the URLs created later -- a blob URL leak every
   // time the parent leaves Log after picking a photo or recording.
-  test.fails("BUG: leaving the screen revokes the current photo preview URL", async () => {
+  test("leaving the screen revokes the current photo preview URL", async () => {
     const { user, unmount } = renderLog();
     await user.click(screen.getByRole("button", { name: "Photo" }));
     await user.upload(photoInput(), photo());

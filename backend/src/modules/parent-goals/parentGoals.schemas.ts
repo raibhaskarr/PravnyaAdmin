@@ -11,7 +11,7 @@ export const parentEvidenceItemParamsSchema = z.object({ kidId: z.string().uuid(
 export const parentCreateEvidenceSchema = z.object({
   goalItemId: z.string().uuid().optional(),
   newItemCustomText: z.string().min(1).max(300).optional(),
-  logDate: z.string().min(1),
+  logDate: z.string().min(1).refine((value) => !Number.isNaN(Date.parse(value)), "Invalid log date"),
   centreId: z.string().uuid().nullable().optional(),
   outcome: z.enum(["CORRECT", "INCORRECT", "PARTIAL", "ATTEMPTED", "NOT_OBSERVED", "UNKNOWN"]),
   supportLevel: z.enum(["INDEPENDENT", "VISUAL_PROMPT", "VERBAL_PROMPT", "GESTURAL_PROMPT", "PHYSICAL_PROMPT", "PARTIAL_ASSISTANCE", "FULL_ASSISTANCE", "UNKNOWN"]),
@@ -29,7 +29,7 @@ export type ParentCreateEvidenceInput = z.infer<typeof parentCreateEvidenceSchem
 // (confidence, source*) stay immutable. The server stamps editedAt itself.
 export const parentUpdateEvidenceSchema = z
   .object({
-    logDate: z.string().min(1).optional(),
+    logDate: z.string().min(1).refine((value) => !Number.isNaN(Date.parse(value)), "Invalid log date").optional(),
     outcome: z.enum(["CORRECT", "INCORRECT", "PARTIAL", "ATTEMPTED", "NOT_OBSERVED", "UNKNOWN"]).optional(),
     supportLevel: z.enum(["INDEPENDENT", "VISUAL_PROMPT", "VERBAL_PROMPT", "GESTURAL_PROMPT", "PHYSICAL_PROMPT", "PARTIAL_ASSISTANCE", "FULL_ASSISTANCE", "UNKNOWN"]).optional(),
     modality: z.enum(["VERBAL", "MANUAL_SIGN", "AAC", "WRITTEN", "GESTURAL", "UNKNOWN", "NOT_APPLICABLE"]).optional(),

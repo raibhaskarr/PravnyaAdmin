@@ -1,5 +1,6 @@
 import { prisma } from "../../config/prisma";
 import { assertOwnsKid } from "../../common/access/parentKidAccess";
+import { badRequest } from "../../common/errors/AppError";
 import { iepExtractionService } from "../iep/iepExtraction.service";
 import { AcceptIepGoalsInput, ParentIepExtractInput } from "./parentIep.schemas";
 
@@ -23,6 +24,13 @@ export const parentIepService = {
     const skipped = input.candidates.length - creatable.length;
 
     if (creatable.length === 0) return { created: 0, skipped };
+
+    const [skills, disciplines] = await Promise.all([
+      prisma.canonicalSkill.findMany({ where: { id: { in: creatable.map((c) => c.canonicalSkillId) } }, select: { id: true } }),
+      prisma.canonicalDiscipline.findMany({ where: { id: { in: creatable.map((c) => c.disciplineId!) } }, select: { id: true } })
+    ]);
+    if (skills.length !== new Set(creatable.map((c) => c.canonicalSkillId)).size) throw badRequest("One or more selected skills no longer exist");
+    if (disciplines.length !== new Set(creatable.map((c) => c.disciplineId)).size) throw badRequest("One or more selected disciplines no longer exist");
 
     await prisma.goal.createMany({
       data: creatable.map((c) => ({

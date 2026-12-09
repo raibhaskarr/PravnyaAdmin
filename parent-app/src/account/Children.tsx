@@ -156,7 +156,7 @@ function AddChildDialog({ token, onClose, onAdded }: { token: string; onClose: (
     setBusy(true);
     try {
       const dobIso = new Date(`${dob}T00:00:00`).toISOString();
-      const created = await api.createFirstKid(token, { name: name.trim(), dob: dobIso, gender: gender || undefined }) // endpoint handles 1st + additional kids;
+      const created = await api.createKid(token, { name: name.trim(), dob: dobIso, gender: gender || undefined });
       // Optional extras: set in a second call so a validation failure on these doesn't lose the kid.
       if (therapies.length || days.length) {
         try {

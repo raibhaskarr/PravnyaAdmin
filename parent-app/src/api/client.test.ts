@@ -113,7 +113,7 @@ describe("api.* endpoints -- path, method and body for each call", () => {
       body: { email: "a@test.local", verificationCode: "123456", newPassword: "newpass99" },
       auth: false
     },
-    { name: "createFirstKid", call: () => api.createFirstKid("t", { name: "Sam", dob: "2020-01-01" }), path: "/parent-kids", method: "POST", body: { name: "Sam", dob: "2020-01-01" }, auth: true },
+    { name: "createFirstKid", call: () => api.createFirstKid("t", { name: "Sam", dob: "2020-01-01" }), path: "/parent-kids/first", method: "POST", body: { name: "Sam", dob: "2020-01-01" }, auth: true },
     { name: "updateKid", call: () => api.updateKid("t", "k1", { gender: "Female" }), path: "/parent-kids/k1", method: "PATCH", body: { gender: "Female" }, auth: true },
     {
       name: "extractIep",

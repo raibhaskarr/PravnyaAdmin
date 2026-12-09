@@ -249,6 +249,21 @@ describe("kid switcher", () => {
     await user.click(within(bottomBar()).getByRole("button", { name: /Profile/ }));
     await waitFor(() => expect(mockApi.listTherapists).toHaveBeenCalledWith("tok", "kid-2"));
   });
+
+  test("the child switcher remains available after opening another tab", async () => {
+    const user = userEvent.setup();
+    mockApi.me.mockResolvedValue(twoKids());
+    renderHome();
+    await user.click(await screen.findByRole("button", { name: "Sam" }));
+    await user.click(screen.getByRole("button", { name: "Riya" }));
+    await user.click(within(bottomBar()).getByRole("button", { name: /Growth/ }));
+
+    expect(screen.getByRole("button", { name: "Riya" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Riya" }));
+    await user.click(screen.getByRole("button", { name: "Sam" }));
+    expect(await screen.findByRole("button", { name: "Sam" })).toBeInTheDocument();
+    await waitFor(() => expect(mockApi.listGoals).toHaveBeenLastCalledWith("tok", "kid-1"));
+  });
 });
 
 describe("nudge", () => {

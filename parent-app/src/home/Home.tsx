@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { UpdateCard, UpdatesView } from "../updates/Updates";
 import { IepPlanCard, IepPlansView } from "../iep/IepPlans";
 import { AccountSection, DeletionBanner, NotificationsCard } from "../account/Account";
@@ -111,6 +111,25 @@ function KidSwitcher({
           </div>
         </>
       ) : null}
+    </div>
+  );
+}
+
+function ChildContextBar({
+  kid,
+  kids,
+  onSelect,
+  children
+}: {
+  kid: Kid;
+  kids: Kid[];
+  onSelect: (kidId: string) => void;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex items-center justify-between border-b border-[var(--pv-border)] bg-[var(--pv-surface)] px-5 py-2.5 md:px-6">
+      {kids.length > 1 ? <KidSwitcher kids={kids} selectedKidId={kid.id} onSelect={onSelect} /> : <p className="text-[0.98rem] font-semibold text-[var(--pv-ink)]">{kid.firstName}</p>}
+      <span className="text-xs text-[var(--pv-ink-faint)]">{children}</span>
     </div>
   );
 }
@@ -616,38 +635,50 @@ export function Home({ token, onSessionExpired, onSignOut, initialView = "home" 
       </nav>
 
       {activeTab === "growth" && kid ? (
-        <Growth key={kid.id} token={token} kidId={kid.id} kidName={kidName} />
+        <div className="flex min-h-0 flex-1 flex-col">
+          <ChildContextBar kid={kid} kids={kids} onSelect={setSelectedKidId}>Viewing progress</ChildContextBar>
+          <Growth key={kid.id} token={token} kidId={kid.id} kidName={kidName} />
+        </div>
       ) : activeTab === "activities" && kid ? (
-        <Activities key={kid.id + sessions.map((x) => x.lastRun?.id ?? "").join()} token={token} kidId={kid.id} kidName={kidName} sessions={sessions} onStartSession={startSession} onStartPractice={startPractice} visualSchedules={visualSchedules} onOpenSchedule={openVisualSchedule} onMakeSchedule={() => setView("makeSchedule")} hasAacBoard={!!aacBoard} onOpenAac={openAac} />
+        <div className="flex min-h-0 flex-1 flex-col">
+          <ChildContextBar kid={kid} kids={kids} onSelect={setSelectedKidId}>For {kidName}</ChildContextBar>
+          <Activities key={kid.id + sessions.map((x) => x.lastRun?.id ?? "").join()} token={token} kidId={kid.id} kidName={kidName} sessions={sessions} onStartSession={startSession} onStartPractice={startPractice} visualSchedules={visualSchedules} onOpenSchedule={openVisualSchedule} onMakeSchedule={() => setView("makeSchedule")} hasAacBoard={!!aacBoard} onOpenAac={openAac} />
+        </div>
       ) : activeTab === "goals" && kid ? (
-        <Goals
-          key={kid.id}
-          token={token}
-          kidId={kid.id}
-          onUploadIep={() => setView("iepUpload")}
-          sharedPlan={iepPlans[0] ? <IepPlanCard plan={iepPlans[0]} kidName={kidName} onOpen={() => setView("iepPlans")} /> : null}
-        />
+        <div className="flex min-h-0 flex-1 flex-col">
+          <ChildContextBar kid={kid} kids={kids} onSelect={setSelectedKidId}>For {kidName}</ChildContextBar>
+          <Goals
+            key={kid.id}
+            token={token}
+            kidId={kid.id}
+            onUploadIep={() => setView("iepUpload")}
+            sharedPlan={iepPlans[0] ? <IepPlanCard plan={iepPlans[0]} kidName={kidName} onOpen={() => setView("iepPlans")} /> : null}
+          />
+        </div>
       ) : activeTab === "profile" && kid ? (
-        <Profile
-          key={kid.id}
-          token={token}
-          kidId={kid.id}
-          kidName={kidName}
-          focusAccount={initialView === "profile"}
-          account={
-            <div className="flex flex-col gap-6">
-              <ChildrenSection token={token} kids={kids} onChanged={refetch} />
-              <NotificationsCard token={token} />
-              <AccountSection
-                token={token}
-                name={profile.name}
-                email={profile.email}
-                scheduledPurgeAt={profile.scheduledPurgeAt ?? null}
-                onChanged={refetch}
-              />
-            </div>
-          }
-        />
+        <div className="flex min-h-0 flex-1 flex-col">
+          <ChildContextBar kid={kid} kids={kids} onSelect={setSelectedKidId}>Family & account</ChildContextBar>
+          <Profile
+            key={kid.id}
+            token={token}
+            kidId={kid.id}
+            kidName={kidName}
+            focusAccount={initialView === "profile"}
+            account={
+              <div className="flex flex-col gap-6">
+                <ChildrenSection token={token} kids={kids} onChanged={refetch} />
+                <NotificationsCard token={token} />
+                <AccountSection
+                  token={token}
+                  name={profile.name}
+                  email={profile.email}
+                  scheduledPurgeAt={profile.scheduledPurgeAt ?? null}
+                  onChanged={refetch}
+                />
+              </div>
+            }
+          />
+        </div>
       ) : (
       <div className="flex min-h-0 flex-1 flex-col">
         <header className="flex items-center justify-between border-b border-[var(--pv-border)] bg-[var(--pv-surface)] px-5 py-3.5">

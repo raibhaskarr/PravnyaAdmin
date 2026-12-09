@@ -48,6 +48,7 @@ import { symbolsRoutes } from "./modules/symbols/symbols.routes";
 import { visualSchedulesRoutes, parentVisualSchedulesRoutes } from "./modules/visual-schedules/visualSchedules.routes";
 import { scheduleTemplatesRoutes, parentScheduleTemplatesRoutes } from "./modules/visual-schedules/scheduleTemplates.routes";
 import { betaInterestAdminRoutes, publicBetaInterestRoutes } from "./modules/beta-interest/betaInterest.routes";
+import { contactSubmissionAdminRoutes, publicContactSubmissionRoutes } from "./modules/contact-submissions/contactSubmission.routes";
 
 export function createApp() {
   const app = express();
@@ -92,6 +93,8 @@ export function createApp() {
 
   app.use("/api/public/beta-interest", publicBetaInterestRoutes);
   app.use("/api/admin/beta-interests", betaInterestAdminRoutes);
+  app.use("/api/public/contact-submissions", publicContactSubmissionRoutes);
+  app.use("/api/admin/contact-submissions", contactSubmissionAdminRoutes);
 
   app.use("/api/auth", authRoutes);
   app.use("/api/tenants", tenantsRoutes);

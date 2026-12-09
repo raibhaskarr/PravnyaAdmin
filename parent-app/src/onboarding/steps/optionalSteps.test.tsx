@@ -89,7 +89,7 @@ describe("ChildGender -- creates the kid", () => {
   // creates a SECOND kid (the backend's createFirstKid is an unconditional prisma.kid.create).
   // Expected: re-submitting the gender step should update the existing kid (or at least not
   // create another one).
-  test.fails("BUG: going Back to the gender step and continuing again doesn't create a second kid", async () => {
+  test("going Back to the gender step and continuing again doesn't create a second kid", async () => {
     const user = userEvent.setup();
     renderOnboarding({ step: "child-gender", token: "tok", draft });
     await user.click(skip());

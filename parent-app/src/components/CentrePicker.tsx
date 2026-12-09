@@ -22,9 +22,11 @@ export function CentrePicker({
   const [query, setQuery] = useState(value?.name ?? "");
   const [open, setOpen] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    api.listCentres(token).then(setCentres);
+    setError("");
+    api.listCentres(token).then(setCentres).catch(() => setError("Couldn't load centres. You can still type a new one."));
   }, [token]);
 
   useEffect(() => {
@@ -37,12 +39,17 @@ export function CentrePicker({
   const showCreateHint = needle.length > 0 && !exactMatch;
 
   async function handleCreate() {
+    const name = query.trim();
+    if (!name) return;
+    setError("");
     setCreating(true);
     try {
-      const centre = await api.createCentre(token, { name: query.trim() });
+      const centre = await api.createCentre(token, { name });
       setCentres((prev) => [...prev, centre]);
       onChange(centre);
       setOpen(false);
+    } catch {
+      setError("Couldn't add that centre. Please try again.");
     } finally {
       setCreating(false);
     }
@@ -66,6 +73,7 @@ export function CentrePicker({
         <>
           <button type="button" aria-hidden="true" tabIndex={-1} onClick={() => setOpen(false)} className="fixed inset-0 z-10 cursor-default" />
           <div className="absolute left-0 right-0 top-full z-20 mt-1.5 max-h-52 overflow-y-auto rounded-xl border border-[var(--pv-border)] bg-[var(--pv-surface)] py-1 shadow-md">
+            {error ? <p role="alert" className="px-3.5 py-2 text-sm text-red-600">{error}</p> : null}
             {matches.map((c) => (
               <button
                 key={c.id}

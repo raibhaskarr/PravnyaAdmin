@@ -18,6 +18,22 @@ export type BetaInterest = {
 };
 export type BetaInterestListResponse = { total: number; page: number; pageSize: number; items: BetaInterest[] };
 
+export type ContactSubmissionStatus = "NEW" | "IN_PROGRESS" | "RESPONDED" | "CLOSED";
+export type ContactSubmission = {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  subject: string | null;
+  message: string;
+  source: string;
+  status: ContactSubmissionStatus;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+export type ContactSubmissionListResponse = { total: number; page: number; pageSize: number; items: ContactSubmission[] };
+
 export type AuthUser = {
   id: string;
   email: string;
