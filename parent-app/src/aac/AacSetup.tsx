@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, ApiError, assetUrl, type AacBoard, type AacBoardFields, type AacTemplate } from "../api/client";
+import { ResilientImage } from "../components/ResilientImage";
 
 // Setting up a child's talking board: start from a ready-made one (the centre's or Pravnya's) or
 // an empty grid. Everything can be changed afterwards.
@@ -75,7 +76,7 @@ export function AacSetup({ token, kidId, kidName, onMade, onCancel }: { token: s
               className="flex items-center gap-3 rounded-2xl border border-[var(--pv-border)] bg-[var(--pv-surface)] p-3 text-left"
             >
               <div className="flex flex-shrink-0 gap-1">
-                {home.cells.slice(0, 3).map((c) => (c.picture ? <img key={c.id} src={assetUrl(c.picture.url)} alt="" className="h-9 w-9 rounded bg-white object-contain" /> : <span key={c.id} className="h-9 w-9 rounded bg-[var(--pv-green-100)]" />))}
+                {home.cells.slice(0, 3).map((c) => (c.picture ? <ResilientImage key={c.id} src={assetUrl(c.picture.url)} alt="" className="h-9 w-9 rounded bg-white object-contain" /> : <span key={c.id} className="h-9 w-9 rounded bg-[var(--pv-green-100)]" />))}
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-[0.95rem] font-semibold text-[var(--pv-ink)]">{busy === t.id ? "Setting up…" : t.name}</p>

@@ -22,6 +22,7 @@ import { KidIepTab } from "./KidIepTab";
 import { KidHomeSessionsTab } from "./KidHomeSessionsTab";
 import { KidVisualSchedulesTab } from "./KidVisualSchedulesTab";
 import { KidAacTab } from "./KidAacTab";
+import { LoadError } from "../../components/LoadError";
 
 function Field({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -54,6 +55,7 @@ export function KidDetailPage() {
   const [overviewGender, setOverviewGender] = useState("");
   const [savingOverview, setSavingOverview] = useState(false);
   const [overviewError, setOverviewError] = useState("");
+  const [loadError, setLoadError] = useState(false);
   const canEdit = user?.role !== "VIEWER";
   // Inviting or reassigning a kid's support team is a Tenant Admin call, not a therapist's --
   // even a therapist already assigned to this kid can't bring on another therapist for it.
@@ -61,7 +63,8 @@ export function KidDetailPage() {
 
   function load() {
     if (!kidId) return;
-    api.listKids(token!).then((kids) => setKid(kids.find((k) => k.id === kidId) ?? null));
+    setLoadError(false);
+    api.listKids(token!).then((kids) => setKid(kids.find((k) => k.id === kidId) ?? null)).catch(() => setLoadError(true));
   }
 
   useEffect(load, [token, kidId]);
@@ -134,6 +137,7 @@ export function KidDetailPage() {
   }
 
   if (!kidId) return null;
+  if (loadError) return <LoadError message="We couldn't load this child's profile." onRetry={load} />;
   if (!kid) return <p className="empty-state">Loading...</p>;
 
   const kidLabel = `${kid.firstName} ${kid.lastName}`;

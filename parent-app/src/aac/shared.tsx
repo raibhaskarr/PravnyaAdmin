@@ -1,4 +1,5 @@
 import { assetUrl, type AacBoard, type AacCell, type AacWordClass } from "../api/client";
+import { ResilientImage } from "../components/ResilientImage";
 
 // Shared by the talking board (child) and the board editor (parent).
 
@@ -22,7 +23,7 @@ export function CellFace({ cell, dim = false }: { cell: AacCell; dim?: boolean }
       className="relative flex h-full w-full flex-col items-center justify-center gap-0.5 overflow-hidden p-1"
       style={{ background: c.bg, border: `3px solid ${c.border}`, borderRadius: cell.kind === "folder" ? "6px 18px 6px 6px" : 12, opacity: dim ? 0.35 : 1 }}
     >
-      {cell.picture ? <img src={assetUrl(cell.picture.url)} alt="" className="min-h-0 w-[70%] flex-1 object-contain" draggable={false} /> : null}
+      {cell.picture ? <ResilientImage src={assetUrl(cell.picture.url)} alt="" className="min-h-0 w-[70%] flex-1 object-contain" draggable={false} /> : null}
       <span className="max-w-full truncate text-center text-[clamp(0.7rem,2.6vw,1.05rem)] font-bold leading-tight text-[#1d1d1d]">{cell.label}</span>
       {cell.kind === "folder" ? <span className="absolute right-1 top-0.5 text-[0.7rem]">📁</span> : null}
     </span>

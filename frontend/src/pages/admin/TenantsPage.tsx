@@ -8,6 +8,7 @@ import { InputText } from "primereact/inputtext";
 import { useAuth } from "../../context/AuthContext";
 import { api, ApiError } from "../../api/client";
 import type { Tenant, TenantHealth, TenantInvitation } from "../../api/types";
+import { SummaryStat } from "../../components/SummaryStat";
 
 const STATUS_LABEL: Record<TenantInvitation["status"], string> = {
   PENDING: "Invited — waiting to set up",
@@ -96,10 +97,20 @@ export function TenantsPage() {
 
   const pendingInvitations = invitations.filter((inv) => inv.status === "PENDING");
   const rows: TenantRow[] = tenants.map((t) => ({ ...t, health: health[t.id] }));
+  const activeTenants = tenants.filter((tenant) => tenant.status === "ACTIVE").length;
+  const totalKids = rows.reduce((sum, row) => sum + (row.health?.totalKids ?? 0), 0);
+  const kidsNeedingAttention = rows.reduce((sum, row) => sum + (row.health?.kidsWithNoRecentActivity ?? 0), 0);
 
   return (
     <div>
       <h1>Tenants</h1>
+
+      <div className="summary-stat-grid" aria-label="Tenant overview">
+        <SummaryStat label="Centres" value={tenants.length} detail={`${activeTenants} active`} tone="positive" />
+        <SummaryStat label="Kids supported" value={totalKids} detail="Across all centres" />
+        <SummaryStat label="Pending invites" value={pendingInvitations.length} detail="Awaiting setup" />
+        <SummaryStat label="Needs attention" value={kidsNeedingAttention} detail="No activity in 30+ days" tone={kidsNeedingAttention ? "attention" : "positive"} />
+      </div>
 
       {sentTo ? (
         <div className="callout">

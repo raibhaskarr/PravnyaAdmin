@@ -12,6 +12,7 @@ import { useAuth } from "../../context/AuthContext";
 import { api, ApiError } from "../../api/client";
 import type { Kid, Therapist } from "../../api/types";
 import { formatParentName } from "../../utils/parent";
+import { SummaryStat } from "../../components/SummaryStat";
 
 const EMPTY_FORM = { firstName: "", lastName: "", gender: "" };
 type FormState = typeof EMPTY_FORM;
@@ -87,9 +88,19 @@ export function KidsPage() {
     }
   }
 
+  const activeKids = kids.filter((kid) => kid.status === "ACTIVE").length;
+  const linkedKids = kids.filter((kid) => kid.parentId).length;
+  const assignedKids = kids.filter((kid) => kid.therapists.length > 0).length;
+
   return (
     <div>
       <h1>Kids</h1>
+      <div className="summary-stat-grid" aria-label="Caseload overview">
+        <SummaryStat label="Visible caseload" value={kids.length} detail="Kids available to this account" />
+        <SummaryStat label="Active" value={activeKids} detail="Currently receiving support" tone="positive" />
+        <SummaryStat label="Parent linked" value={linkedKids} detail={`${kids.length - linkedKids} need a parent link`} tone={kids.length - linkedKids ? "attention" : "positive"} />
+        <SummaryStat label="Assigned" value={assignedKids} detail={`${kids.length - assignedKids} without a therapist`} tone={kids.length - assignedKids ? "attention" : "positive"} />
+      </div>
       <UpdatesDueCard />
 
       {canEdit ? (

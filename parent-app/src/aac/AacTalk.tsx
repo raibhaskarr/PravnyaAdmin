@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { assetUrl, type AacBoard, type AacCell } from "../api/client";
+import { ResilientImage } from "../components/ResilientImage";
 import { useBoardVoice } from "./voice";
 import { CellFace } from "./shared";
 import { TapLog } from "./taps";
@@ -104,7 +105,7 @@ export function AacTalk({ board, token, kidId, onClose, onEdit }: { board: AacBo
           {sentence.length === 0 ? <span className="text-sm text-[var(--pv-ink-faint)]">{board.language === "hi" ? "यहाँ शब्द आएँगे" : "Tap words to talk"}</span> : null}
           {sentence.map((c, i) => (
             <span key={i} className="flex h-12 w-12 flex-shrink-0 flex-col items-center justify-center">
-              {c.picture ? <img src={assetUrl(c.picture.url)} alt="" className="h-8 w-8 object-contain" /> : null}
+              {c.picture ? <ResilientImage src={assetUrl(c.picture.url)} alt="" className="h-8 w-8 object-contain" /> : null}
               <span className="max-w-full truncate text-[0.65rem] font-bold">{c.label}</span>
             </span>
           ))}

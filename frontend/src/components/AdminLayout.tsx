@@ -1,4 +1,5 @@
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { useState } from "react";
 import { Menu } from "primereact/menu";
 import type { MenuItem } from "primereact/menuitem";
 import { Button } from "primereact/button";
@@ -63,6 +64,7 @@ export function AdminLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   if (!user) return null;
 
   const navItems = navItemsForRole(user.role);
@@ -72,12 +74,16 @@ export function AdminLayout() {
     label: item.label,
     icon: item.icon,
     className: item === activeItem ? "admin-nav-active" : undefined,
-    command: () => navigate(item.to)
+    command: () => {
+      navigate(item.to);
+      setMobileNavOpen(false);
+    }
   }));
 
   return (
     <div className="admin-shell">
-      <aside className="admin-sidebar">
+      {mobileNavOpen ? <button type="button" className="admin-nav-scrim" aria-label="Close navigation" onClick={() => setMobileNavOpen(false)} /> : null}
+      <aside className={`admin-sidebar${mobileNavOpen ? " admin-sidebar-open" : ""}`}>
         <button
           type="button"
           className="admin-sidebar-brand"
@@ -95,6 +101,16 @@ export function AdminLayout() {
         <Button label="Log out" icon="pi pi-sign-out" onClick={logout} className="admin-logout p-button-text" />
       </aside>
       <main className="admin-content">
+        <div className="admin-mobile-toolbar">
+          <Button
+            type="button"
+            icon="pi pi-bars"
+            aria-label="Open navigation"
+            className="p-button-text p-button-rounded"
+            onClick={() => setMobileNavOpen(true)}
+          />
+          <span>{activeItem?.label ?? ROLE_LABEL[user.role]}</span>
+        </div>
         {activeItem ? (
           <BreadCrumb
             model={[{ label: activeItem.label }]}

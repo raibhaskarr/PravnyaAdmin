@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api, assetUrl, type VisualSchedule, type VisualScheduleStep } from "../api/client";
+import { ResilientImage } from "../components/ResilientImage";
 import { useSpeaker } from "../sessions/PravnyaGuide";
 import { enablePush, pushState, type PushState } from "./push";
 
@@ -45,7 +46,13 @@ function saveDone(id: string, n: number) {
 
 function Picture({ step, className }: { step: VisualScheduleStep; className: string }) {
   return step.picture ? (
-    <img src={assetUrl(step.picture.url)} alt="" className={`${className} object-contain`} draggable={false} />
+    <ResilientImage
+      src={assetUrl(step.picture.url)}
+      alt=""
+      className={`${className} object-contain`}
+      draggable={false}
+      fallback={<span className="flex h-full w-full items-center justify-center rounded-2xl bg-[var(--pv-green-100)] text-4xl">⭐</span>}
+    />
   ) : (
     <div className={`${className} flex items-center justify-center rounded-2xl bg-[var(--pv-green-100)] text-4xl`}>⭐</div>
   );
