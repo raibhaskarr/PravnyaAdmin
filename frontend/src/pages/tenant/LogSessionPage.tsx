@@ -4,6 +4,7 @@ import { api } from "../../api/client";
 import type { Goal, Kid } from "../../api/types";
 import { LogEvidenceForm } from "./LogEvidenceForm";
 import { AiAssistedLogForm } from "./AiAssistedLogForm";
+import { LoadError } from "../../components/LoadError";
 
 type Mode = "pick" | "note";
 
@@ -20,14 +21,19 @@ export function LogSessionPage() {
   const [goalSearch, setGoalSearch] = useState("");
   const [selectedGoal, setSelectedGoal] = useState<Goal | null>(null);
   const [mode, setMode] = useState<Mode>("pick");
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  useEffect(() => {
-    api.listKids(token!).then(setKids);
-  }, [token]);
+  function loadKids() {
+    setLoadError(null);
+    api.listKids(token!).then(setKids).catch(() => setLoadError("We couldn't load the kids for this account."));
+  }
+
+  useEffect(loadKids, [token]);
 
   function loadGoals(kidId: string) {
     setGoals(null);
-    api.listGoals(token!, kidId).then(setGoals);
+    setLoadError(null);
+    api.listGoals(token!, kidId).then(setGoals).catch(() => setLoadError("We couldn't load this kid's goals."));
   }
 
   function pickKid(k: Kid) {
@@ -66,6 +72,8 @@ export function LogSessionPage() {
         Search for a kid, search for the goal you're working on, and log it -- no need to open their full profile first.
       </p>
 
+      {loadError ? <LoadError message={loadError} onRetry={() => (selectedKid ? loadGoals(selectedKid.id) : loadKids())} /> : null}
+
       {!selectedKid ? (
         <>
           <input
@@ -76,16 +84,20 @@ export function LogSessionPage() {
             onChange={(e) => setKidSearch(e.target.value)}
             style={{ maxWidth: 420 }}
           />
-          <ul className="taxonomy-list" style={{ marginTop: "0.75rem", maxWidth: 420 }}>
-            {filteredKids.map((k) => (
-              <li key={k.id}>
-                <button type="button" className="taxonomy-item-btn" onClick={() => pickKid(k)}>
-                  {k.firstName} {k.lastName}
-                </button>
-              </li>
-            ))}
-          </ul>
-          {filteredKids.length === 0 ? <p className="empty-state">No kids match "{kidSearch}".</p> : null}
+          {!loadError ? (
+            <>
+              <ul className="taxonomy-list" style={{ marginTop: "0.75rem", maxWidth: 420 }}>
+                {filteredKids.map((k) => (
+                  <li key={k.id}>
+                    <button type="button" className="taxonomy-item-btn" onClick={() => pickKid(k)}>
+                      {k.firstName} {k.lastName}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {filteredKids.length === 0 ? <p className="empty-state">No kids match "{kidSearch}".</p> : null}
+            </>
+          ) : null}
         </>
       ) : (
         <>
@@ -126,18 +138,20 @@ export function LogSessionPage() {
                 onChange={(e) => setGoalSearch(e.target.value)}
                 style={{ maxWidth: 420 }}
               />
-              {!goals ? (
+              {!goals && !loadError ? (
                 <p className="empty-state">Loading goals...</p>
               ) : (
-                <ul className="taxonomy-list" style={{ marginTop: "0.75rem", maxWidth: 420 }}>
-                  {filteredGoals.map((g) => (
-                    <li key={g.id}>
-                      <button type="button" className="taxonomy-item-btn" onClick={() => setSelectedGoal(g)}>
-                        {g.title} <span className="hint-text">({g.canonicalSkill.name})</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                goals ? (
+                  <ul className="taxonomy-list" style={{ marginTop: "0.75rem", maxWidth: 420 }}>
+                    {filteredGoals.map((g) => (
+                      <li key={g.id}>
+                        <button type="button" className="taxonomy-item-btn" onClick={() => setSelectedGoal(g)}>
+                          {g.title} <span className="hint-text">({g.canonicalSkill.name})</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null
               )}
               {goals && filteredGoals.length === 0 ? (
                 <p className="empty-state">{goals.length === 0 ? "This kid has no goals yet." : `No goals match "${goalSearch}".`}</p>
