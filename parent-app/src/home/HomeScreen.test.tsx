@@ -78,13 +78,13 @@ describe("loading and session", () => {
     expect(onSignOut).toHaveBeenCalledOnce();
   });
 
-  test("shows a loading line until goals arrive, then the welcome prompt", async () => {
+  test("shows a loading line until goals arrive, then the first-use prompt", async () => {
     const goals = deferred<never[]>();
     mockApi.listGoals.mockReturnValue(goals.promise);
     renderHome();
     expect(await screen.findByText("Loading Sam's updates...")).toBeInTheDocument();
     goals.resolve([]);
-    expect(await screen.findByText("Welcome! Ask me anything about Sam, or tell me what you tried today.")).toBeInTheDocument();
+    expect(await screen.findByText("Choose one thing to try with Sam")).toBeInTheDocument();
   });
 
   test("goal/thread/schedule fetch failures degrade to empty rather than erroring", async () => {
@@ -92,7 +92,7 @@ describe("loading and session", () => {
     mockApi.listCompanionMessages.mockRejectedValue(new Error("x"));
     mockApi.listSchedule.mockRejectedValue(new Error("x"));
     renderHome();
-    expect(await screen.findByText(/Welcome! Ask me anything about Sam/)).toBeInTheDocument();
+    expect(await screen.findByText(/Choose one thing to try with Sam/)).toBeInTheDocument();
   });
 
   test("a parent with no kids gets generic copy and tabs stay on the home shell", async () => {
@@ -289,7 +289,7 @@ describe("nudge", () => {
     expect(await screen.findByText("What's Sam's gender?")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Not now" }));
     expect(screen.queryByText("What's Sam's gender?")).not.toBeInTheDocument();
-    expect(screen.getByText(/Welcome! Ask me anything/)).toBeInTheDocument();
+    expect(screen.getByText(/Choose one thing to try with Sam/)).toBeInTheDocument();
   });
 });
 
@@ -648,7 +648,9 @@ describe("talking board (AAC)", () => {
     mockApi.listAacTemplates.mockResolvedValue([]);
     renderHome();
     await screen.findByText("Sam");
-    expect(screen.queryByRole("button", { name: /talking board/ })).not.toBeInTheDocument();
+    // Home now offers the same setup as an explicit first-use action; Activities keeps its own
+    // setup affordance too.
+    expect(screen.getByRole("button", { name: /Set up a talking board/ })).toBeInTheDocument();
     await userEvent.click(within(bottomBar()).getByRole("button", { name: /Activities/ }));
     await userEvent.click(await screen.findByRole("button", { name: /Set up a talking board/ }));
     expect(screen.getByText("Set up a talking board", { selector: "header p" })).toBeInTheDocument();
