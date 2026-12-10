@@ -2,8 +2,9 @@ import { Router } from "express";
 import { asyncHandler } from "../../common/middleware/asyncHandler";
 import { blockViewer, requireAuth, requireTenantScope } from "../../common/middleware/auth";
 import { validateRequest } from "../../common/middleware/validateRequest";
+import { growthNarrativeService } from "../ai/growthNarrative.service";
 import { goalsService } from "./goals.service";
-import { createEvidenceSchema, createGoalSchema, evidenceParamsSchema, goalParamsSchema, goalQuerySchema, updateEvidenceSchema, updateGoalSchema } from "./goals.schemas";
+import { createEvidenceSchema, createGoalSchema, evidenceParamsSchema, goalParamsSchema, goalQuerySchema, growthNarrativeQuerySchema, updateEvidenceSchema, updateGoalSchema } from "./goals.schemas";
 
 export const goalsRoutes = Router();
 
@@ -14,6 +15,16 @@ goalsRoutes.get(
   validateRequest({ query: goalQuerySchema }),
   asyncHandler(async (req, res) => {
     res.json(await goalsService.list(req.user!, req.query.kidId as string | undefined));
+  })
+);
+
+goalsRoutes.get(
+  "/growth-narrative",
+  validateRequest({ query: growthNarrativeQuerySchema }),
+  asyncHandler(async (req, res) => {
+    const narrative = await growthNarrativeService.forStaff(req.user!, req.query.kidId as string);
+    if (!narrative) return res.status(204).end();
+    res.json(narrative);
   })
 );
 

@@ -83,6 +83,34 @@ describe("parent goals", () => {
     });
   });
 
+  describe("GET /:kidId/growth/narrative", () => {
+    test("generates and then serves a cached narrative for the owning parent", async () => {
+      const w = await world();
+      await prisma.goalItemEvidence.create({ data: { goalItemId: w.goalA.goalItems[0].id, logDate: new Date(), outcome: "CORRECT", supportLevel: "INDEPENDENT" } });
+      setTestAiResponse("growth-narrative", { paragraph: "Alex is doing a familiar skill more independently. The skill is starting to show up at home too.", highlightedGoalIds: [w.goalA.goal.id] });
+
+      const first = await api().get(`/api/parent-kids/${w.kidA.id}/growth/narrative`).set(bearer(w.a.token));
+      assert.equal(first.status, 200);
+      assert.equal(first.body.model, "claude-haiku-4-5");
+      assert.equal(first.body.paragraph, "Alex is doing a familiar skill more independently. The skill is starting to show up at home too.");
+      assert.deepEqual(first.body.highlightedGoalIds, [w.goalA.goal.id]);
+
+      setTestAiResponse("growth-narrative", { paragraph: "This replacement should not be used. It is only here to prove the cache works.", highlightedGoalIds: [] });
+      const second = await api().get(`/api/parent-kids/${w.kidA.id}/growth/narrative`).set(bearer(w.a.token));
+      assert.equal(second.status, 200);
+      assert.equal(second.body.paragraph, first.body.paragraph);
+      assert.equal(await prisma.growthNarrativeCache.count(), 1);
+    });
+
+    test("returns no content when there is no usable evidence and enforces parent kid visibility", async () => {
+      const w = await world();
+      const empty = await api().get(`/api/parent-kids/${w.kidA.id}/growth/narrative`).set(bearer(w.a.token));
+      assert.equal(empty.status, 204);
+      assert.equal((await api().get(`/api/parent-kids/${w.kidB.id}/growth/narrative`).set(bearer(w.a.token))).status, 404);
+      assert.equal((await api().get(`/api/parent-kids/${w.kidA.id}/growth/narrative`).set(bearer(w.staffToken))).status, 401);
+    });
+  });
+
   describe("POST /:kidId/goals/:goalId/evidence", () => {
     test("logs evidence on the given goal item; measurementType comes from the skill, modality defaults to UNKNOWN", async () => {
       const w = await world();
