@@ -247,7 +247,7 @@ const GLYPH_COLOR: Record<number, string> = {
 };
 const GLYPH_HEIGHT: Record<number, string> = { 1: "30%", 2: "55%", 3: "75%", 4: "100%" };
 
-function Glyph({ levels }: { levels: number[] }) {
+export function Glyph({ levels }: { levels: number[] }) {
   return (
     <div className="flex flex-shrink-0 flex-col items-center gap-1">
       <div className="flex h-5 items-end gap-[3px]">
@@ -501,7 +501,7 @@ function HybridGrowthView({
   );
 }
 
-export function Growth({ token, kidId, kidName }: { token: string; kidId: string; kidName: string }) {
+export function Growth({ token, kidId, kidName, onOpenV2 }: { token: string; kidId: string; kidName: string; onOpenV2?: () => void }) {
   const [goals, setGoals] = useState<Goal[] | null>(null);
   const [error, setError] = useState("");
   const [selectedGoalId, setSelectedGoalId] = useState<string | null>(null);
@@ -527,7 +527,12 @@ export function Growth({ token, kidId, kidName }: { token: string; kidId: string
             </svg>
           </button>
         ) : null}
-        <p className="text-[1.05rem] font-semibold text-[var(--pv-ink)]">Growth</p>
+        <p className="min-w-0 flex-1 text-[1.05rem] font-semibold text-[var(--pv-ink)]">Growth</p>
+        {onOpenV2 ? (
+          <button type="button" onClick={onOpenV2} className="rounded-full border border-[var(--pv-green-700)] px-2.5 py-1.5 text-[0.7rem] font-bold text-[var(--pv-green-700)]">
+            Growth V2
+          </button>
+        ) : null}
       </header>
 
       <main className="mx-auto w-full min-h-0 max-w-2xl flex-1 overflow-y-auto px-5 py-6">
