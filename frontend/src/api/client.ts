@@ -11,6 +11,7 @@ import type {
   EvidenceCandidate,
   Goal,
   GoalItemEvidenceRow,
+  GrowthNarrative,
   ParentSummary,
   GoalItemInput,
   GoalSkillSuggestionResponse,
@@ -375,6 +376,9 @@ export const api = {
   // Goals
   listGoals(token: string, kidId?: string) {
     return request<Goal[]>(`/goals${kidId ? `?kidId=${kidId}` : ""}`, { token });
+  },
+  getGrowthNarrative(token: string, kidId: string) {
+    return request<GrowthNarrative | undefined>(`/goals/growth-narrative?kidId=${kidId}`, { token });
   },
 
   // Centres -- shared directory, independent of Tenant

@@ -11,6 +11,7 @@ import {
   parentUpdateEvidenceSchema
 } from "./parentGoals.schemas";
 import { parentGoalsService } from "./parentGoals.service";
+import { growthNarrativeService } from "../ai/growthNarrative.service";
 
 export const parentGoalsRoutes = Router();
 
@@ -21,6 +22,16 @@ parentGoalsRoutes.get(
   validateRequest({ params: parentGoalListParamsSchema }),
   asyncHandler(async (req, res) => {
     res.json(await parentGoalsService.listGoals(req.parent!.id, req.params.kidId));
+  })
+);
+
+parentGoalsRoutes.get(
+  "/:kidId/growth/narrative",
+  validateRequest({ params: parentGoalListParamsSchema }),
+  asyncHandler(async (req, res) => {
+    const narrative = await growthNarrativeService.forParent(req.parent!.id, req.params.kidId);
+    if (!narrative) return res.status(204).end();
+    res.json(narrative);
   })
 );
 

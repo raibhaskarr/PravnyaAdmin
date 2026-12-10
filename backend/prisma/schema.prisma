@@ -433,6 +433,7 @@ model Kid {
   mediaAssets MediaAsset[]
   aacBoard AacBoard?
   aacCellTaps AacCellTap[]
+  growthNarrativeCaches GrowthNarrativeCache[]
   createdAt  DateTime    @default(now())
   updatedAt  DateTime    @updatedAt
 
@@ -686,6 +687,24 @@ model GoalItemEvidence {
 
   @@index([goalItemId, logDate])
   @@index([sessionRunId])
+}
+
+/// A short, parent-facing Growth summary generated from the same structured evidence shown on
+/// the Growth page. It is keyed by the normalized input so a parent can revisit the page without
+/// another model call; the service refreshes it after 24 hours or three new evidence entries.
+model GrowthNarrativeCache {
+  id                 String   @id @default(uuid()) @db.Uuid
+  kidId              String   @db.Uuid
+  kid                Kid      @relation(fields: [kidId], references: [id], onDelete: Cascade)
+  inputHash          String
+  paragraph          String
+  highlightedGoalIds String[]
+  model              String
+  language           String
+  generatedAt        DateTime @default(now())
+
+  @@unique([kidId, inputHash])
+  @@index([kidId, generatedAt])
 }
 
 enum PocEvidenceOutcome {

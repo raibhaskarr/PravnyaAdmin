@@ -12,6 +12,7 @@ import type { Kid, ParentSummary } from "../../api/types";
 import { formatParentName } from "../../utils/parent";
 import { KidGoalsTab } from "./KidGoalsTab";
 import { KidGrowthTab } from "./KidGrowthTab";
+import { GrowthV2View } from "./KidGrowthV2Tab";
 import { KidActivitiesTab } from "./KidActivitiesTab";
 import { KidSupportTeamTab } from "./KidSupportTeamTab";
 import { KidScheduleTab } from "./KidScheduleTab";
@@ -198,6 +199,9 @@ export function KidDetailPage() {
         </TabPanel>
         <TabPanel header="Growth">
           <KidGrowthTab kidId={kid.id} kidLabel={kidLabel} />
+        </TabPanel>
+        <TabPanel header="Growth V2">
+          <GrowthV2View kidId={kid.id} kidLabel={kidLabel} />
         </TabPanel>
         <TabPanel header="Activities">
           <KidActivitiesTab kidId={kid.id} kidLabel={kidLabel} />
