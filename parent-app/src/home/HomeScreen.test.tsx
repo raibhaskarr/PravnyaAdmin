@@ -650,7 +650,7 @@ describe("talking board (AAC)", () => {
     await screen.findByText("Sam");
     // Home now offers the same setup as an explicit first-use action; Activities keeps its own
     // setup affordance too.
-    expect(screen.getByRole("button", { name: /Set up a talking board/ })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /Set up a talking board/ })).toBeInTheDocument();
     await userEvent.click(within(bottomBar()).getByRole("button", { name: /Activities/ }));
     await userEvent.click(await screen.findByRole("button", { name: /Set up a talking board/ }));
     expect(screen.getByText("Set up a talking board", { selector: "header p" })).toBeInTheDocument();
