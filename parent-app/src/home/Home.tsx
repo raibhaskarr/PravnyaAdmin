@@ -19,6 +19,7 @@ import { Activities } from "../activities/Activities";
 import { Goals } from "../goals/Goals";
 import { IepUpload } from "../goals/IepUpload";
 import { Growth } from "../growth/Growth";
+import { GrowthV2 } from "../growth/GrowthV2";
 import { LogSession } from "../log/LogSession";
 import { Profile } from "../profile/Profile";
 import { useLanguage } from "../i18n/context";
@@ -28,7 +29,7 @@ import { SaveForTherapistModal } from "../companion/SaveForTherapist";
 import { computeOpener, OpenerCard } from "./opener";
 
 type Kid = NonNullable<ParentProfile["kids"]>[number];
-type View = "home" | "goals" | "growth" | "activities" | "logSession" | "profile" | "iepUpload" | "updates" | "iepPlans" | "session" | "visualSchedule" | "makeSchedule" | "editSchedule" | "aac" | "aacEdit" | "aacSetup";
+type View = "home" | "goals" | "growth" | "growthV2" | "activities" | "logSession" | "profile" | "iepUpload" | "updates" | "iepPlans" | "session" | "visualSchedule" | "makeSchedule" | "editSchedule" | "aac" | "aacEdit" | "aacSetup";
 
 import type { TranslationKey } from "../i18n/en";
 
@@ -588,6 +589,14 @@ export function Home({ token, onSessionExpired, onSignOut, initialView = "home" 
     );
   }
 
+  if (view === "growthV2" && kid) {
+    return (
+      <div className="flex h-dvh flex-col overflow-hidden bg-[var(--pv-bg)]">
+        <GrowthV2 token={token} kidId={kid.id} kidName={kidName} onBack={() => setView("growth")} />
+      </div>
+    );
+  }
+
   function selectTab(tab: (typeof TABS)[number]["id"]) {
     if (tab === view) return;
     // Going back to Home refetches so anything logged on another tab shows up in the feed.
@@ -637,7 +646,7 @@ export function Home({ token, onSessionExpired, onSignOut, initialView = "home" 
       {activeTab === "growth" && kid ? (
         <div className="flex min-h-0 flex-1 flex-col">
           <ChildContextBar kid={kid} kids={kids} onSelect={setSelectedKidId}>Viewing progress</ChildContextBar>
-          <Growth key={kid.id} token={token} kidId={kid.id} kidName={kidName} />
+          <Growth key={kid.id} token={token} kidId={kid.id} kidName={kidName} onOpenV2={() => setView("growthV2")} />
         </div>
       ) : activeTab === "activities" && kid ? (
         <div className="flex min-h-0 flex-1 flex-col">
