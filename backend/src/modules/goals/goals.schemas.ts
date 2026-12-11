@@ -42,6 +42,7 @@ export const updateGoalSchema = z.object({
 export const goalParamsSchema = z.object({ goalId: z.string().uuid() });
 export const evidenceParamsSchema = z.object({ goalId: z.string().uuid(), evidenceId: z.string().uuid() });
 export const goalQuerySchema = z.object({ kidId: z.string().uuid().optional() });
+export const growthNarrativeQuerySchema = z.object({ kidId: z.string().uuid() });
 
 // A therapist logging a session picks an existing item, types a new one on the fly, or leaves both
 // blank for "general practice, no specific item" -- the service finds-or-creates the right GoalItem

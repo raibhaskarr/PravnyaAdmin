@@ -84,7 +84,7 @@ function allEvidenceWithItem(goal: Goal): EvidenceWithItem[] {
     .sort((a, b) => (a.logDate ?? "").localeCompare(b.logDate ?? ""));
 }
 
-interface GrowthGoalView {
+export interface GrowthGoalView {
   goalId: string;
   skillName: string;
   domainName: string;
@@ -114,7 +114,7 @@ function recentItemNames(goal: Goal, limit = 4): string[] {
   return names;
 }
 
-function buildGrowthGoals(goals: Goal[]): GrowthGoalView[] {
+export function buildGrowthGoals(goals: Goal[]): GrowthGoalView[] {
   const views: GrowthGoalView[] = [];
   for (const g of goals) {
     const sorted = allEvidenceWithItem(g);
@@ -171,7 +171,7 @@ interface GrowthMoment {
   tag: "First independent" | "New setting";
 }
 
-function buildGrowthMoments(goals: Goal[], limit = 10): GrowthMoment[] {
+export function buildGrowthMoments(goals: Goal[], limit = 10): GrowthMoment[] {
   const moments: GrowthMoment[] = [];
   for (const g of goals) {
     const sorted = allEvidenceWithItem(g).filter((e) => e.logDate);
@@ -206,7 +206,7 @@ function groupByDomain(goals: GrowthGoalView[]): [string, GrowthGoalView[]][] {
   return [...map.entries()].sort((a, b) => b[1].reduce((n, s) => n + s.evidenceCount, 0) - a[1].reduce((n, s) => n + s.evidenceCount, 0));
 }
 
-function Glyph({ levels }: { levels: number[] }) {
+export function Glyph({ levels }: { levels: number[] }) {
   return (
     <div className="gp-glyph-wrap">
       <div className="gp-glyph">

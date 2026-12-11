@@ -516,6 +516,14 @@ export type GoalPeriodStats = {
   trend: "up" | "steady" | "down" | null;
 };
 
+export type GrowthNarrative = {
+  paragraph: string;
+  highlightedGoalIds: string[];
+  generatedAt: string;
+  model: string;
+  inputHash: string;
+};
+
 export type PeriodStats = { kidName: string; from: string; to: string; totalEntries: number; goals: GoalPeriodStats[]; notPractised: string[] };
 
 export type ProgressUpdate = {

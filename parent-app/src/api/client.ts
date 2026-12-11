@@ -252,6 +252,14 @@ export type Goal = {
   items: GoalItem[];
 };
 
+export type GrowthNarrative = {
+  paragraph: string;
+  highlightedGoalIds: string[];
+  generatedAt: string;
+  model: string;
+  inputHash: string;
+};
+
 export type GuideContent = {
   summary: string;
   minutes: number;
@@ -527,6 +535,9 @@ export const api = {
   },
   listGoals(token: string, kidId: string) {
     return request<Goal[]>(`/parent-kids/${kidId}/goals`, { token });
+  },
+  getGrowthNarrative(token: string, kidId: string) {
+    return request<GrowthNarrative | undefined>(`/parent-kids/${kidId}/growth/narrative`, { token });
   },
   // Centres -- shared directory, independent of Tenant, same as the admin panel's own
   listCentres(token: string) {

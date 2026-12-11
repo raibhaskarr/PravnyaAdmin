@@ -19,6 +19,7 @@ import { Activities } from "../activities/Activities";
 import { Goals } from "../goals/Goals";
 import { IepUpload } from "../goals/IepUpload";
 import { Growth } from "../growth/Growth";
+import { GrowthV2 } from "../growth/GrowthV2";
 import { LogSession } from "../log/LogSession";
 import { Profile } from "../profile/Profile";
 import { useLanguage } from "../i18n/context";
@@ -26,9 +27,10 @@ import { buildFeed, FeedCard } from "./feed";
 import { computeNudge, NudgeCard } from "./nudges";
 import { SaveForTherapistModal } from "../companion/SaveForTherapist";
 import { computeOpener, OpenerCard } from "./opener";
+import { FirstUseCard } from "./FirstUseCard";
 
 type Kid = NonNullable<ParentProfile["kids"]>[number];
-type View = "home" | "goals" | "growth" | "activities" | "logSession" | "profile" | "iepUpload" | "updates" | "iepPlans" | "session" | "visualSchedule" | "makeSchedule" | "editSchedule" | "aac" | "aacEdit" | "aacSetup";
+type View = "home" | "goals" | "growth" | "growthV2" | "activities" | "logSession" | "profile" | "iepUpload" | "updates" | "iepPlans" | "session" | "visualSchedule" | "makeSchedule" | "editSchedule" | "aac" | "aacEdit" | "aacSetup";
 
 import type { TranslationKey } from "../i18n/en";
 
@@ -172,6 +174,7 @@ export function Home({ token, onSessionExpired, onSignOut, initialView = "home" 
   const [profile, setProfile] = useState<ParentProfile | null>(null);
   const [error, setError] = useState("");
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
+  const [dismissedFirstUse, setDismissedFirstUse] = useState<Set<string>>(new Set());
   const [view, setView] = useState<View>(initialView);
   // Null until the parent actively picks one -- falls back to the first kid below, same as before
   // a switcher existed, so a one-kid account (the common case) behaves exactly as it always did.
@@ -588,6 +591,14 @@ export function Home({ token, onSessionExpired, onSignOut, initialView = "home" 
     );
   }
 
+  if (view === "growthV2" && kid) {
+    return (
+      <div className="flex h-dvh flex-col overflow-hidden bg-[var(--pv-bg)]">
+        <GrowthV2 token={token} kidId={kid.id} kidName={kidName} onBack={() => setView("growth")} />
+      </div>
+    );
+  }
+
   function selectTab(tab: (typeof TABS)[number]["id"]) {
     if (tab === view) return;
     // Going back to Home refetches so anything logged on another tab shows up in the feed.
@@ -604,6 +615,20 @@ export function Home({ token, onSessionExpired, onSignOut, initialView = "home" 
   // reload brings the nudge back; this is a real, known limitation, not an oversight.
   const activeNudge = kid && !dismissed.has(kid.id + computeNudge(kid)) ? computeNudge(kid) : null;
   const feed = goals ? buildFeed(goals) : [];
+  // Keep the first-use card focused on activation. It disappears as soon as the parent or care
+  // team adds something meaningful, and can be dismissed for the current session if they want to
+  // explore on their own. It deliberately does not depend on a new backend flag.
+  const hasSupportingData = Boolean(
+    sessions.length ||
+      updates.length ||
+      iepPlans.length ||
+      visualSchedules.length ||
+      aacBoard ||
+      thread.length
+  );
+  // Optional profile nudges keep their place in the first-use sequence. Once a parent finishes
+  // or dismisses that small prompt, the broader activation card is the next step.
+  const showFirstUse = Boolean(kid && goals !== null && aacBoard !== undefined && !hasSupportingData && feed.length === 0 && !activeNudge && !dismissedFirstUse.has(kid.id));
   // The newest update stays on Home while it's unread, or for two weeks after it was sent.
   const latestUpdate = updates.find((u) => !u.readAt || Date.now() - new Date(u.sentAt).getTime() < 14 * 86_400_000) ?? null;
   // A session left halfway comes first, then one due today.
@@ -637,7 +662,7 @@ export function Home({ token, onSessionExpired, onSignOut, initialView = "home" 
       {activeTab === "growth" && kid ? (
         <div className="flex min-h-0 flex-1 flex-col">
           <ChildContextBar kid={kid} kids={kids} onSelect={setSelectedKidId}>Viewing progress</ChildContextBar>
-          <Growth key={kid.id} token={token} kidId={kid.id} kidName={kidName} />
+          <Growth key={kid.id} token={token} kidId={kid.id} kidName={kidName} onOpenV2={() => setView("growthV2")} />
         </div>
       ) : activeTab === "activities" && kid ? (
         <div className="flex min-h-0 flex-1 flex-col">
@@ -713,7 +738,18 @@ export function Home({ token, onSessionExpired, onSignOut, initialView = "home" 
           </div>
         ) : null}
         <main ref={mainRef} className="mx-auto flex w-full min-h-0 max-w-2xl flex-1 flex-col gap-3 overflow-y-auto px-5 py-6">
-          {activeNudge && kid ? (
+          {showFirstUse && kid ? (
+            <FirstUseCard
+              kidName={kidName}
+              hasGoals={Boolean(goals?.length)}
+              onOpenAac={openAac}
+              onMakeSchedule={() => setView("makeSchedule")}
+              onOpenActivities={() => setView("activities")}
+              onLogMoment={() => setView("logSession")}
+              onOpenGoals={() => setView("goals")}
+              onDismiss={() => setDismissedFirstUse((prev) => new Set(prev).add(kid.id))}
+            />
+          ) : activeNudge && kid ? (
             <NudgeCard
               type={activeNudge}
               kidId={kid.id}
@@ -730,7 +766,7 @@ export function Home({ token, onSessionExpired, onSignOut, initialView = "home" 
             <FeedCard key={i} item={item} kidName={kidName} onNavigate={setView} />
           ))}
 
-          {!activeNudge && feed.length === 0 && thread.length === 0 ? (
+          {!showFirstUse && !activeNudge && feed.length === 0 && thread.length === 0 ? (
             <div className="rounded-2xl bg-[var(--pv-surface)] px-4 py-3">
               <div className="mb-1 flex items-center gap-2">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--pv-green-100)] text-sm">🤖</span>
