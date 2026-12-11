@@ -1,18 +1,17 @@
-# Parent & Kid Onboarding (Planned — Not Yet Built)
+# Parent & Kid Onboarding
 
-**Status: draft spec, nothing on this page is implemented.** Every other page in this manual
-describes the live system; this one is the exception, included here so the plan ships alongside
-the code it will eventually sit next to, rather than living only in a chat transcript. If you're
-looking for how kids are actually created and managed today, see the "Tenant vs. Centre" section
-in `03-business-logic.md`.
+**Status: mixed: the original household/onboarding proposal is partly implemented, and the shipped
+updates are documented below.** Sections explicitly marked "shipped" describe live functionality;
+the remaining B2B household decisions are still design notes. For the human release checklist,
+see **07-end-to-end-test-plan.md**.
 
 ## Goal
 
 Give PravnyaAdmin a household identity (`Parent`) so one login can see multiple kids, and capture
 richer onboarding info (father/mother name, mobile, address, city) than exists today — without
-touching kid-tenant ownership at all. **Parent login is explicitly deferred** until the
-parent-facing app itself gets planned; this phase is the data model plus the centre-initiated
-(B2B) onboarding flow only.
+touching kid-tenant ownership at all. The parent-facing app now provides self-service registration,
+email verification, login, and onboarding; the remaining B2B household details in this document
+are design notes and must not be treated as shipped functionality unless explicitly marked below.
 
 ## Kid ownership does not change
 
@@ -49,8 +48,9 @@ model Parent {
 }
 ```
 
-Deliberately no `passwordHash` in this phase — login is deferred, so there's nothing to
-authenticate yet. Captured by centre staff during B2B onboarding (below). A new top-level table,
+The original proposal deliberately had no `passwordHash` because login was deferred. That part is
+now superseded by the shipped parent-auth flow described below. The household remains a new
+top-level table,
 not a row in the existing `User` table: `User` is unconditionally centre staff (`role: SUPERADMIN
 | TENANT_ADMIN | THERAPIST | VIEWER`, every non-superadmin row requires a `tenantId`), and a
 parent is neither staff nor tenant-scoped — a household can, in principle, have kids at different
@@ -196,7 +196,7 @@ admin Kid detail > **Updates** tab, parent app Home). The flow is draft, then ed
 - **Due list.** The Kids page lists kids who have a parent account, have new entries, and haven't
   had an update in 7 days.
 
-## Deferred — parent-facing app (original scope cut, see update above)
+## Historical scope cut — parent-facing app (now shipped, see update above)
 
 - ~~**Parent login** — no `passwordHash`, no JWT issuance, no invite-acceptance flow for parents.~~
 - ~~**B2C self-registration** — a parent creating their own account directly depends on login
