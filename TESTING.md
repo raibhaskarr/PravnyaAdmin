@@ -54,6 +54,17 @@ cd parent-app && npm test
 
 ## End-to-end
 
+The QA operating project is the entry point for the business and browser plans:
+
+```sh
+npm --prefix qa run test:smoke
+npm --prefix qa run test:full
+```
+
+See `backend/docs/manual/08-qa-operating-plan.md` for the business acceptance cases, browser
+case groups, role handoffs, release gates, and current automation gaps. See `qa/README.md` for
+the project workflow and case-ID convention.
+
 Starts its own backend (port 4111), parent app (5273) and admin panel (5276) against its own
 database, so it never touches a running dev stack. Each run migrates, empties and re-seeds that
 database.

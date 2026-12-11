@@ -1,0 +1,13 @@
+{
+  "name": "pravnya-qa",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node scripts/run-suite.mjs full",
+    "test:full": "node scripts/run-suite.mjs full",
+    "test:smoke": "node scripts/run-suite.mjs smoke",
+    "test:admin": "node scripts/run-suite.mjs admin",
+    "test:parent": "node scripts/run-suite.mjs parent",
+    "test:check": "node scripts/run-suite.mjs check"
+  }
+}
