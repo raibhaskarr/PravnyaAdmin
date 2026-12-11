@@ -76,10 +76,11 @@ parent-facing Growth view grouped a kid's "environments" by exact `centreName` s
 the same typo/casing drift could silently split one real clinic into two in a parent's own view of
 their kid's progress — resolved by keying that grouping off the stable `centreId` instead.
 
-See `06-parent-kid-onboarding-spec.md` for a draft proposal (not yet built) that adds a household
-identity (`Parent`) on top of this — a kid still belongs to exactly one tenant, unchanged; a
-household's other kid can belong to a different tenant, and cross-tenant participation on one kid
-continues to mean a guest `KidTherapist`, same as it already works today.
+See `06-parent-kid-onboarding-spec.md` for the household identity and parent-facing onboarding
+history. The shipped parent account adds a household identity (`Parent`) on top of this — a kid
+still belongs to exactly one tenant, unchanged; a household's other kid can belong to a different
+tenant, and cross-tenant participation on one kid continues to mean a guest `KidTherapist`, same
+as it already works today.
 
 ## Cross-tenant support team: free today, not solved for billing yet
 

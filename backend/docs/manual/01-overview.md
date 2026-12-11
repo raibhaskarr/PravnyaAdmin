@@ -21,6 +21,22 @@ any centre, resolves to one shared Skill, tagged with a Discipline and a Modalit
 `02-definitions.md` for what each of those terms means and `03-business-logic.md` for the rule
 that decides when something is a new Skill versus just an Item under an existing one.
 
+## Current product surface
+
+The live application has three connected surfaces:
+
+- **Superadmin** at the platform level: tenants, taxonomy, global AAC/visual-schedule templates,
+  home activity guides, invitations, beta/contact submissions, and this manual.
+- **Tenant staff**: business profile, disciplines, therapists, parents, kids, goals, IEPs, logs,
+  evidence, AAC, visual schedules, home sessions, growth, activities, questions, and parent
+  progress updates, with access controlled by role and child assignment.
+- **Parent app**: verified parent accounts, onboarding, home, goals, growth, activities, logs,
+  AAC, visual schedules, home practice, care-team invitations, weekly schedules, Companion AI,
+  and progress updates.
+
+The complete manual test plan for these surfaces is in **End-to-End Test Plan**. It includes the
+Superadmin → Tenant Admin → Therapist → Parent handoff and the negative permission checks.
+
 ## How this manual stays current
 
 This page and the database structure below it are generated the same way as the rest of the app:
