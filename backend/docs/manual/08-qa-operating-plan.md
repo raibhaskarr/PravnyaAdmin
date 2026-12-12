@@ -199,7 +199,8 @@ the URL, role, viewport, test data, action, expected UI state, and evidence to c
 |---|---|---|
 | `admin-desktop` | Desktop Chrome | Superadmin, Tenant Admin, Therapist, Viewer |
 | `parent-mobile` | Pixel 7 emulation | Parent onboarding, Home, AAC, schedules, logs |
-| `parent-desktop` | Desktop Chrome, planned | Responsive parent parity and support/debugging |
+| `cross-role-desktop` | Desktop Chrome, two browser pages | Therapist → Parent AAC/session handoff and therapist verification |
+| `parent-desktop` | Desktop Chrome | Responsive parent parity and support/debugging |
 
 ### Browser case groups
 
@@ -284,14 +285,27 @@ A release is ready when:
 
 ## Current automation status
 
-The existing Playwright project already covers Superadmin login and a broad set of parent-facing
-flows. The next automation additions are:
+The existing Playwright project covers Superadmin login, a broad set of parent-facing flows,
+tenant-admin roster setup, role boundaries, and the first executable care-team handoff:
 
-1. Tenant Admin onboarding and roster lifecycle.
-2. Therapist assignment and child workflow.
-3. Parent/Therapist cross-role handoff.
-4. Tenant isolation and direct-route denial.
-5. A tagged smoke project that runs without depending on a personal email inbox.
+1. Tenant Admin parent/child onboarding and therapist assignment (`BR-TEN-001` through `BR-TEN-003`).
+2. Therapist assignment and child workflow through the cross-role handoff.
+3. Parent/Therapist cross-role handoff for therapist-created AAC and home sessions (`BR-XROLE-001` through `BR-XROLE-006`).
+4. Viewer read-only and therapist direct-route boundaries (`BR-RBAC-001` through `BR-RBAC-003`).
+5. Separate-tenant isolation for roster, goals, and IEP APIs (`BR-RBAC-004` through `BR-RBAC-007`).
+6. Therapist AI-assisted logging and IEP draft/edit/finalise (`BR-THER-001` through `BR-THER-003`).
+7. Superadmin tenant invitation/revocation, status/KYC audit, taxonomy and home-guide access (`BR-PLAT-001` through `BR-PLAT-003`).
+8. Therapist share → parent open → IEP read receipt (`BR-XROLE-007` through `BR-XROLE-009`).
+9. AI provider retry and microphone-permission recovery (`BR-MEDIA-001` through `BR-MEDIA-003`).
+10. Parent/admin narrow-layout, overflow, and keyboard navigation checks (`BR-UX-001` through `BR-UX-006`).
+11. Therapist schedule photo upload failure, picker preservation, retry, and publish (`BR-MEDIA-004`).
+12. Parent/admin accessible-name checks and keyboard focus on primary surfaces (`BR-UX-007` through `BR-UX-010`).
+13. Axe WCAG A/AA audits across public/admin route matrices and parent app states (`BR-UX-011` through `BR-UX-014`).
+14. Parent desktop parity for the complete parent browser suite.
+
+Release smoke and staging business acceptance are documented in `qa/staging-release-smoke.md`.
+The non-destructive shell smoke is runnable from CI or a release workstation; role-specific
+acceptance still requires a disposable staging tenant and reachable test mailbox.
 
 The `qa/` project is the entry point for running the suites and tracking this plan; implementation
 tests continue to live in `e2e/tests/` so they use the existing isolated Playwright stack.

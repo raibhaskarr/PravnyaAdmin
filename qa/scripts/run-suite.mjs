@@ -24,17 +24,26 @@ switch (suite) {
   case "parent":
     run("npm", ["run", "test:parent"]);
     break;
+  case "parent-desktop":
+    run("npx", ["playwright", "test", "--project=parent-desktop", "tests/parent"]);
+    break;
+  case "cross-role":
+    run("npx", ["playwright", "test", "--project=cross-role-desktop", "tests/cross-role"]);
+    break;
+  case "release-smoke":
+    run("node", ["scripts/release-smoke.mjs"], qaDir);
+    break;
   case "smoke":
-    // Each Playwright invocation resets the isolated E2E database through globalSetup. The full
-    // cross-role handoff is tracked separately until its role fixtures are implemented.
+    // Each Playwright invocation resets the isolated E2E database through globalSetup.
     run("npx", ["playwright", "test", "--project=admin-desktop", "tests/admin/superadmin.spec.ts"]);
     run("npx", ["playwright", "test", "--project=parent-mobile", "tests/parent/auth.spec.ts"]);
+    run("npx", ["playwright", "test", "--project=cross-role-desktop", "tests/cross-role"]);
     break;
   case "check":
     run("npx", ["tsc", "--noEmit", "-p", "tsconfig.json"]);
     break;
   default:
     console.error(`Unknown QA suite: ${suite}`);
-    console.error("Use full, smoke, admin, parent, or check.");
+    console.error("Use full, smoke, admin, parent, parent-desktop, cross-role, release-smoke, or check.");
     process.exit(2);
 }

@@ -34,8 +34,34 @@ export default defineConfig({
       }
     },
     {
+      name: "parent-desktop",
+      testDir: "./tests/parent",
+      use: {
+        ...devices["Desktop Chrome"],
+        baseURL: PARENT_APP_URL,
+        permissions: ["microphone"],
+        launchOptions: {
+          ...(executablePath ? { executablePath } : {}),
+          args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"]
+        }
+      }
+    },
+    {
       name: "admin-desktop",
       testDir: "./tests/admin",
+      use: {
+        ...devices["Desktop Chrome"],
+        baseURL: ADMIN_APP_URL,
+        permissions: ["microphone"],
+        launchOptions: {
+          ...(executablePath ? { executablePath } : {}),
+          args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"]
+        }
+      }
+    },
+    {
+      name: "cross-role-desktop",
+      testDir: "./tests/cross-role",
       use: { ...devices["Desktop Chrome"], baseURL: ADMIN_APP_URL }
     }
   ],

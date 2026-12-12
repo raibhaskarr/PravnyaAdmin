@@ -28,3 +28,7 @@ export const backendEnv = {
 // Credentials created by the seeds (backend/prisma/seed.ts and seed-demo.ts).
 export const SUPERADMIN = { email: "superadmin@pravnya.com", password: "local-dev-only-change-me" };
 export const DEMO_PARENT = { email: "demo.parent@demo.pravnya.test", password: "Demo-parent-123", kidName: "Mira" };
+export const DEMO_THERAPIST = { email: "demo.therapist@demo.pravnya.test", password: "Demo-parent-123", kidName: "Mira" };
+export const DEMO_TENANT_ADMIN = { email: "demo.tenant-admin@demo.pravnya.test", password: "Demo-parent-123", kidName: "Mira" };
+export const DEMO_VIEWER = { email: "demo.viewer@demo.pravnya.test", password: "Demo-parent-123", kidName: "Mira" };
+export const DEMO_OTHER_TENANT_ADMIN = { email: "demo.other-tenant-admin@demo.pravnya.test", password: "Demo-parent-123", kidName: "Other" };
