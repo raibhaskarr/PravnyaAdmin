@@ -1,0 +1,16 @@
+{
+  "name": "pravnya-qa",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node scripts/run-suite.mjs full",
+    "test:full": "node scripts/run-suite.mjs full",
+    "test:smoke": "node scripts/run-suite.mjs smoke",
+    "test:admin": "node scripts/run-suite.mjs admin",
+    "test:parent": "node scripts/run-suite.mjs parent",
+    "test:parent-desktop": "node scripts/run-suite.mjs parent-desktop",
+    "test:cross-role": "node scripts/run-suite.mjs cross-role",
+    "test:release-smoke": "node scripts/release-smoke.mjs",
+    "test:check": "node scripts/run-suite.mjs check"
+  }
+}

@@ -35,16 +35,20 @@ export function ParentDetailPage() {
   const [dob, setDob] = useState<Date | null>(null);
   const [selectedTherapistIds, setSelectedTherapistIds] = useState<Set<string>>(new Set());
   const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
   const [saving, setSaving] = useState(false);
   const canEdit = user?.role === "TENANT_ADMIN";
 
   function load() {
     if (!parentId) return;
-    api.getParent(token!, parentId).then((data) => {
-      setParent(data.parent);
-      setKids(data.kids);
-    });
-    api.listTherapists(token!).then(setTherapists);
+    setLoadError("");
+    Promise.all([api.getParent(token!, parentId), api.listTherapists(token!)])
+      .then(([data, rows]) => {
+        setParent(data.parent);
+        setKids(data.kids);
+        setTherapists(rows);
+      })
+      .catch((err) => setLoadError(err instanceof ApiError ? err.message : "Failed to load parent details"));
   }
 
   useEffect(load, [token, parentId]);
@@ -84,7 +88,7 @@ export function ParentDetailPage() {
         gender: gender || undefined,
         therapistIds: [...selectedTherapistIds],
         parentEmail: parent.email,
-        parentMobile: parent.mobile
+        parentMobile: parent.mobile ?? undefined
       });
       setDialogOpen(false);
       load();
@@ -96,6 +100,17 @@ export function ParentDetailPage() {
   }
 
   if (!parentId) return null;
+  if (loadError) {
+    return (
+      <div>
+        <Link to="/tenant/parents" className="hint-text" style={{ display: "inline-block", marginBottom: "0.75rem" }}>
+          ← Back to Parents
+        </Link>
+        <p className="error-text">{loadError}</p>
+        <Button label="Try again" className="p-button-sm" onClick={load} />
+      </div>
+    );
+  }
   if (!parent) return <p className="empty-state">Loading...</p>;
 
   const activeTherapists = therapists.filter((t) => t.status === "ACTIVE");
@@ -137,7 +152,7 @@ export function ParentDetailPage() {
       >
         <Column header="Name" body={(k: Kid) => `${k.firstName} ${k.lastName}`} />
         <Column field="status" header="Status" />
-        <Column header="Therapists" body={(k: Kid) => k.therapists.map((t) => t.therapist.name).join(", ") || "—"} />
+        <Column header="Therapists" body={(k: Kid) => k.therapists?.map((t) => t.therapist.name).join(", ") || "—"} />
       </DataTable>
 
       <Dialog header={`Add a kid to ${formatParentName(parent)}`} visible={dialogOpen} onHide={() => setDialogOpen(false)} style={{ width: "min(480px, 94vw)" }} modal>

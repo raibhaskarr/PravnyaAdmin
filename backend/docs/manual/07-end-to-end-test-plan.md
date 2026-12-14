@@ -306,3 +306,6 @@ should be organized as:
 
 The automated suite must use a deterministic test outbox locally and a dedicated reachable
 mailbox in staging. It should not send test verification codes to a personal address.
+
+For the detailed business-vs-browser QA operating model, case IDs, release gates, and commands,
+see **QA Operating Plan**. The runnable project is the repository's `qa/` folder.

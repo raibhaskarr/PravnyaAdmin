@@ -12,6 +12,10 @@ import { PrismaClient, type PocEvidenceOutcome, type PocSupportLevel } from "@pr
 export const DEMO_PARENT_EMAIL = "demo.parent@demo.pravnya.test";
 export const DEMO_PARENT_PASSWORD = "Demo-parent-123";
 export const DEMO_THERAPIST_EMAIL = "demo.therapist@demo.pravnya.test";
+export const DEMO_TENANT_ADMIN_EMAIL = "demo.tenant-admin@demo.pravnya.test";
+export const DEMO_VIEWER_EMAIL = "demo.viewer@demo.pravnya.test";
+export const DEMO_OTHER_TENANT_ADMIN_EMAIL = "demo.other-tenant-admin@demo.pravnya.test";
+export const DEMO_OTHER_TENANT_ID = "00000000-0000-4000-8000-000000000002";
 export const DEMO_KID_FIRST_NAME = "Mira";
 
 const prisma = new PrismaClient();
@@ -69,6 +73,8 @@ async function main() {
     await prisma.parent.delete({ where: { id: previous.id } });
   }
   await prisma.user.deleteMany({ where: { email: DEMO_THERAPIST_EMAIL } });
+  await prisma.user.deleteMany({ where: { email: { in: [DEMO_TENANT_ADMIN_EMAIL, DEMO_VIEWER_EMAIL, DEMO_OTHER_TENANT_ADMIN_EMAIL] } } });
+  await prisma.kid.deleteMany({ where: { tenantId: DEMO_OTHER_TENANT_ID } });
 
   const tenantId = process.env.RETAIL_TENANT_ID;
   const tenant = tenantId
@@ -123,6 +129,38 @@ async function main() {
   const therapist = await prisma.therapist.create({ data: { tenantId: tenant.id, userId: therapistUser.id, name: "Demo Therapist" } });
   await prisma.kidTherapist.create({ data: { kidId: kid.id, therapistId: therapist.id } });
   await prisma.scheduleSlot.create({ data: { kidId: kid.id, label: "Speech therapy", dayOfWeek: "Mon", startTime: "16:00", therapistId: therapist.id } });
+
+  await prisma.user.createMany({
+    data: [
+      { email: DEMO_TENANT_ADMIN_EMAIL, name: "Demo Tenant Admin", role: "TENANT_ADMIN", tenantId: tenant.id, passwordHash: await bcrypt.hash(DEMO_PARENT_PASSWORD, 10) },
+      { email: DEMO_VIEWER_EMAIL, name: "Demo Viewer", role: "VIEWER", tenantId: tenant.id, passwordHash: await bcrypt.hash(DEMO_PARENT_PASSWORD, 10) }
+    ]
+  });
+
+  // A second synthetic tenant exists only so browser/API tests can prove that tenant-scoped
+  // reads and writes reject a valid resource belonging to a different tenant.
+  const otherTenant = await prisma.tenant.upsert({
+    where: { id: DEMO_OTHER_TENANT_ID },
+    update: {},
+    create: { id: DEMO_OTHER_TENANT_ID, name: "Other Demo Centre", slug: "other-demo" }
+  });
+  await prisma.user.create({
+    data: {
+      email: DEMO_OTHER_TENANT_ADMIN_EMAIL,
+      name: "Other Tenant Admin",
+      role: "TENANT_ADMIN",
+      tenantId: otherTenant.id,
+      passwordHash: await bcrypt.hash(DEMO_PARENT_PASSWORD, 10)
+    }
+  });
+  await prisma.kid.create({
+    data: {
+      tenantId: otherTenant.id,
+      firstName: "Other",
+      lastName: "Tenant Kid",
+      dob: new Date("2020-01-15T00:00:00Z")
+    }
+  });
 
   const DAYS = 56;
   let entries = 0;

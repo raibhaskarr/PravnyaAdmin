@@ -247,7 +247,7 @@ export type Parent = {
   email: string;
   fatherName: string | null;
   motherName: string | null;
-  mobile: string;
+  mobile: string | null;
   addressLine1: string | null;
   city: string | null;
 };

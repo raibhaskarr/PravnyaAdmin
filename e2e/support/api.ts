@@ -27,6 +27,24 @@ export async function loginParent(request: APIRequestContext, email: string, pas
   return (await res.json()).token as string;
 }
 
+export async function loginStaff(request: APIRequestContext, email: string, password: string) {
+  const res = await request.post(api("/auth/login"), { data: { email, password } });
+  expect(res.ok()).toBeTruthy();
+  return (await res.json()) as { token: string; user: { id: string; tenantId: string | null; role: string } };
+}
+
+export async function listStaffKids(request: APIRequestContext, token: string) {
+  const res = await request.get(api("/kids"), { headers: auth(token) });
+  expect(res.ok()).toBeTruthy();
+  return res.json() as Promise<{ id: string; firstName: string; lastName: string }[]>;
+}
+
+export async function listStaffGoals(request: APIRequestContext, token: string, kidId: string) {
+  const res = await request.get(api(`/goals?kidId=${kidId}`), { headers: auth(token) });
+  expect(res.ok()).toBeTruthy();
+  return res.json() as Promise<{ id: string; title: string }[]>;
+}
+
 type ApiGoal = { id: string; title: string; canonicalSkill: { id: string; name: string }; items: { id: string; evidence: { id: string }[] }[] };
 
 export async function listGoals(request: APIRequestContext, token: string, kidId: string): Promise<ApiGoal[]> {
