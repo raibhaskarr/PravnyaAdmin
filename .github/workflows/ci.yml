@@ -6,10 +6,6 @@ on:
   pull_request:
   workflow_call:
 
-permissions:
-  contents: read
-  issues: write
-
 jobs:
   backend:
     runs-on: ubuntu-latest
@@ -137,32 +133,6 @@ jobs:
               done
             fi
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: Publish temporary browser failure diagnostic
-        if: failure() && github.event_name == 'pull_request'
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const fs = require('fs');
-            const path = require('path');
-            const contexts = [];
-            function walk(dir) {
-              if (!fs.existsSync(dir)) return;
-              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-                const full = path.join(dir, entry.name);
-                if (entry.isDirectory()) walk(full);
-                else if (entry.name === 'error-context.md') contexts.push(full);
-              }
-            }
-            walk('e2e/test-results');
-            const body = contexts.length
-              ? contexts.map((file) => `### ${file.replace('e2e/test-results/', '')}\n\n\\`\\`\\`\\n${fs.readFileSync(file, 'utf8').slice(0, 5000)}\n\\`\\`\\``).join('\n')
-              : 'No Playwright error-context files were produced.';
-            await github.rest.issues.createComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.issue.number,
-              body: `<!-- pravnya-temporary-e2e-diagnostic -->\nPlaywright failure diagnostic for run ${context.runId}.\n\n${body}`
-            });
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
