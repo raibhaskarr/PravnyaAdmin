@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_call:
 
+permissions:
+  contents: read
+  issues: write
+
 jobs:
   backend:
     runs-on: ubuntu-latest
