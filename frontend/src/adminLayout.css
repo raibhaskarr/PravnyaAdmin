@@ -124,11 +124,38 @@
   min-width: 0;
 }
 
-.admin-breadcrumb.p-breadcrumb {
+.admin-breadcrumb {
   background: transparent;
-  border: none;
   padding: 0 0 1.1rem;
   font-size: 0.82rem;
+}
+
+.admin-breadcrumb-list {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  color: #6b7280;
+}
+
+.admin-breadcrumb-list button {
+  border: 0;
+  background: none;
+  color: #5965d9;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+}
+
+.admin-breadcrumb-list button:hover {
+  text-decoration: underline;
+}
+
+.admin-breadcrumb-list [aria-current="page"] {
+  color: #4c536e;
+  font-weight: 600;
 }
 
 .admin-content h1 {
@@ -287,7 +314,7 @@
     color: #4c536e;
   }
 
-  .admin-breadcrumb.p-breadcrumb {
+  .admin-breadcrumb {
     padding-bottom: 0.8rem;
   }
 

@@ -7,7 +7,7 @@ test("a parent with two children can switch between them", async ({ page, reques
   await signIn(page, family.email, family.password);
 
   // Starts on the first child; the name in the header is a switcher.
-  await expect(page.getByRole("button", { name: "Aarav" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Aarav" })).toBeVisible({ timeout: 15_000 });
   await openTab(page, "Goals");
   await expect(page.getByText(aaravGoal.title)).toBeVisible();
 

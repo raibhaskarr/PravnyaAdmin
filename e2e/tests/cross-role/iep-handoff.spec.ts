@@ -48,7 +48,9 @@ test("therapist shares an IEP and parent opens it, creating a read receipt", asy
   await expect(page.getByText("Drafted by Pravnya from the goals and logs. Check every line.", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Finalise plan", exact: true }).click();
   await expect(page.getByText(/finalised/i).first()).toBeVisible();
-  await page.getByRole("button", { name: "Share with parent", exact: true }).click();
+  // Earlier runs can leave older finalized plans in the shared demo record; share
+  // the current plan card rather than requiring the button collection to be unique.
+  await page.getByRole("button", { name: "Share with parent", exact: true }).first().click();
   await expect(page.getByText(/Shared with the parent/)).toBeVisible();
 
   const parentPage = await page.context().newPage();

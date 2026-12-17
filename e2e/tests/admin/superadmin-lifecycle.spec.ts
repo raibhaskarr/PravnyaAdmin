@@ -38,7 +38,9 @@ test.describe("Superadmin lifecycle and content", () => {
 
       await page.getByRole("tab", { name: "KYC", exact: true }).click();
       await page.getByRole("button", { name: "Edit", exact: true }).click();
-      await page.locator(".p-dropdown").click();
+      const kycStatus = page.locator(".p-dropdown:visible");
+      await expect(kycStatus).toHaveCount(1);
+      await kycStatus.click();
       await page.getByRole("option", { name: "Verified", exact: true }).click();
       await page.getByLabel("Notes").fill("Synthetic QA verification");
       await page.getByRole("button", { name: "Save", exact: true }).click();

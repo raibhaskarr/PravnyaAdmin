@@ -4,7 +4,6 @@ import { Menu } from "primereact/menu";
 import type { MenuItem } from "primereact/menuitem";
 import { Button } from "primereact/button";
 import { Avatar } from "primereact/avatar";
-import { BreadCrumb } from "primereact/breadcrumb";
 import { useAuth } from "../context/AuthContext";
 import type { AuthUser } from "../api/types";
 import "../adminLayout.css";
@@ -112,11 +111,13 @@ export function AdminLayout() {
           <span>{activeItem?.label ?? ROLE_LABEL[user.role]}</span>
         </div>
         {activeItem ? (
-          <BreadCrumb
-            model={[{ label: activeItem.label }]}
-            home={{ label: "Home", icon: "pi pi-home", command: () => navigate(navItems[0].to) }}
-            className="admin-breadcrumb"
-          />
+          <nav className="admin-breadcrumb" aria-label="Breadcrumb">
+            <ol className="admin-breadcrumb-list">
+              <li><button type="button" onClick={() => navigate(navItems[0].to)}>Home</button></li>
+              <li aria-hidden="true">/</li>
+              <li aria-current="page">{activeItem.label}</li>
+            </ol>
+          </nav>
         ) : null}
         <Outlet />
       </main>

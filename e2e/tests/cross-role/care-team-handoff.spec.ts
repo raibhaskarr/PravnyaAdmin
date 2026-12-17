@@ -67,12 +67,16 @@ test.describe("care-team handoff: therapist to parent and back", () => {
       // leave a board behind. Reset it through the same browser flow before this
       // handoff test creates its own board.
       const deleteBoard = page.getByRole("button", { name: "Delete board", exact: true });
-      if (await deleteBoard.count()) {
+      const emptyBoard = page.getByRole("button", { name: "Empty board", exact: true });
+      await expect(deleteBoard.or(emptyBoard)).toBeVisible({ timeout: 15_000 });
+      if (await deleteBoard.isVisible()) {
         await deleteBoard.click();
-        await expect(page.getByRole("button", { name: "Empty board", exact: true })).toBeVisible();
+        await expect(emptyBoard).toBeVisible();
       }
-      await page.getByRole("button", { name: "Empty board", exact: true }).click();
-      await page.getByRole("button", { name: "Empty square 1,1" }).click();
+      await emptyBoard.click();
+      const emptySquare = page.getByRole("button", { name: "Empty square 1,1", exact: true });
+      await expect(emptySquare).toBeVisible({ timeout: 15_000 });
+      await emptySquare.click();
       await page.getByLabel("Label", { exact: true }).fill("I want");
       await page.getByRole("button", { name: "Save board", exact: true }).click();
       await expect(page.getByText(/Saved\. It's on the family's phone/)).toBeVisible();
