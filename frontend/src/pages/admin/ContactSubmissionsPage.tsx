@@ -42,7 +42,7 @@ export function ContactSubmissionsPage() {
   return <div>
     <h1>Contact Us</h1>
     <p className="hint-text">Messages submitted through pravnya.com.</p>
-    <div className="page-toolbar" style={{ gap: "0.75rem" }}><Dropdown value={status} options={statusOptions} onChange={(event) => setStatus(event.value)} /><InputText value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void load(); }} placeholder="Search name, email or subject" /><Button label="Search" icon="pi pi-search" onClick={() => void load()} /><Button label="Refresh" icon="pi pi-refresh" className="p-button-text" onClick={() => void load()} /></div>
+    <div className="page-toolbar" style={{ gap: "0.75rem" }}><Dropdown ariaLabel="Contact submission status" value={status} options={statusOptions} onChange={(event) => setStatus(event.value)} /><InputText value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void load(); }} placeholder="Search name, email or subject" /><Button label="Search" icon="pi pi-search" onClick={() => void load()} /><Button label="Refresh" icon="pi pi-refresh" className="p-button-text" onClick={() => void load()} /></div>
     {error ? <p className="error-text">{error}</p> : null}
     <DataTable value={items} loading={loading} stripedRows size="small" emptyMessage="No contact messages yet." paginator rows={50} totalRecords={total}>
       <Column field="createdAt" header="Submitted" sortable body={(item: ContactSubmission) => new Date(item.createdAt).toLocaleString()} />

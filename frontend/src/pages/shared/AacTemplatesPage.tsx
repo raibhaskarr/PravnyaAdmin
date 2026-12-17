@@ -129,8 +129,8 @@ export function AacTemplatesPage() {
       {canCreate ? (
         <div className="card" style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
           <strong>{isSuperadmin ? "New Pravnya template" : "New centre template"}</strong>
-          <Dropdown value={language} options={LANGUAGES} onChange={(e) => setLanguage(e.value)} />
-          <Dropdown value={size} options={["2x2", "2x3", "3x4", "4x5", "4x6", "5x8", "6x10"].map((s) => ({ label: s.replace("x", " × "), value: s }))} onChange={(e) => setSize(e.value)} />
+          <Dropdown ariaLabel="Template language" value={language} options={LANGUAGES} onChange={(e) => setLanguage(e.value)} />
+          <Dropdown ariaLabel="Template size" value={size} options={["2x2", "2x3", "3x4", "4x5", "4x6", "5x8", "6x10"].map((s) => ({ label: s.replace("x", " × "), value: s }))} onChange={(e) => setSize(e.value)} />
           <Button label="Create empty template" loading={busy} onClick={create} />
           {error ? <p className="error-text">{error}</p> : null}
         </div>
@@ -138,6 +138,7 @@ export function AacTemplatesPage() {
       <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
         <span className="field-label">Show</span>
         <Dropdown
+          ariaLabel="Template language filter"
           value={filter}
           options={[
             { label: "All languages", value: "all" },

@@ -43,7 +43,7 @@
 }
 
 .p-button.p-component .p-button-label {
-  color: inherit;
+  color: inherit !important;
 }
 
 /* PrimeReact's info tag uses a pale blue background with a low-contrast blue label by
@@ -53,7 +53,7 @@
 }
 
 .p-tag.p-component .p-tag-value {
-  color: inherit;
+  color: inherit !important;
 }
 
 .p-tag.p-tag-info.p-component {

@@ -55,7 +55,7 @@ export function BetaInterestsPage() {
       <h1>Beta interest</h1>
       <p className="hint-text">People who asked to hear about the Pravnya beta.</p>
       <div className="page-toolbar" style={{ gap: "0.75rem" }}>
-        <Dropdown value={status} options={statusOptions} onChange={(event) => setStatus(event.value)} placeholder="All statuses" />
+        <Dropdown ariaLabel="Beta interest status" value={status} options={statusOptions} onChange={(event) => setStatus(event.value)} placeholder="All statuses" />
         <InputText value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void load(); }} placeholder="Search name, email or location" />
         <Button label="Search" icon="pi pi-search" onClick={() => void load()} />
         <Button label="Refresh" icon="pi pi-refresh" className="p-button-text" onClick={() => void load()} />
