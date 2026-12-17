@@ -58,7 +58,9 @@ test("therapist shares an IEP and parent opens it, creating a read receipt", asy
     await expect(planCard).toBeVisible();
     await expect(planCard.getByText("New", { exact: true })).toBeVisible();
     await planCard.click();
-    await expect(parentPage.getByRole("heading", { name: "Mira's plan", exact: true })).toBeVisible();
+    // The plan title is intentionally a paragraph in the parent reading view, not a
+    // document heading. Assert the visible title without imposing the wrong semantics.
+    await expect(parentPage.getByText("Mira's plan", { exact: true })).toBeVisible();
     await expect(parentPage.getByText("Aiming for:", { exact: true }).first()).toBeVisible();
 
     const parentToken = await loginParent(request, DEMO_PARENT.email, DEMO_PARENT.password);

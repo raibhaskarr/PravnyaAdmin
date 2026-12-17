@@ -114,7 +114,7 @@ export function AdminLayout() {
         {activeItem ? (
           <BreadCrumb
             model={[{ label: activeItem.label }]}
-            home={{ icon: "pi pi-home", command: () => navigate(navItems[0].to) }}
+            home={{ label: "Home", icon: "pi pi-home", command: () => navigate(navItems[0].to) }}
             className="admin-breadcrumb"
           />
         ) : null}

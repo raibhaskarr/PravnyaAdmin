@@ -63,6 +63,14 @@ test.describe("care-team handoff: therapist to parent and back", () => {
 
     await test.step("BR-XROLE-002 therapist creates and saves an AAC board", async () => {
       await page.getByRole("tab", { name: "AAC board" }).click();
+      // The admin media-recovery suite runs against the same seeded child and can
+      // leave a board behind. Reset it through the same browser flow before this
+      // handoff test creates its own board.
+      const deleteBoard = page.getByRole("button", { name: "Delete board", exact: true });
+      if (await deleteBoard.count()) {
+        await deleteBoard.click();
+        await expect(page.getByRole("button", { name: "Empty board", exact: true })).toBeVisible();
+      }
       await page.getByRole("button", { name: "Empty board", exact: true }).click();
       await page.getByRole("button", { name: "Empty square 1,1" }).click();
       await page.getByLabel("Label", { exact: true }).fill("I want");

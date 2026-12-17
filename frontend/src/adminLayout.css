@@ -4,6 +4,18 @@
 @import "primereact/resources/primereact.min.css";
 @import "primeicons/primeicons.css";
 
+/* PrimeReact's indigo defaults are not sufficiently contrast-safe for the admin's light
+   surfaces. Keep the existing component shapes, but use the product green for primary actions. */
+.p-button.p-component:not(.p-button-text):not(.p-button-outlined) {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.p-button.p-component:not(.p-button-text):not(.p-button-outlined):enabled:hover {
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+}
+
 .admin-shell {
   display: flex;
   min-height: 100vh;

@@ -23,7 +23,11 @@ test.describe("staff role boundaries", () => {
     await test.step("BR-RBAC-002 viewer can inspect but not edit a child record", async () => {
       await page.getByRole("row").filter({ hasText: "Mira Demo" }).click();
       await page.getByRole("tab", { name: "AAC board" }).click();
-      await expect(page.getByText("No talking board yet.", { exact: true })).toBeVisible();
+      // The shared E2E seed is also used by the media-recovery test, which may have
+      // created the demo board already. A viewer may inspect either state, but never
+      // receives editing controls.
+      const boardOrEmpty = page.getByText("No talking board yet.", { exact: true }).or(page.getByText("I want", { exact: true }));
+      await expect(boardOrEmpty).toBeVisible();
       await expect(page.getByRole("button", { name: "Save board", exact: true })).toHaveCount(0);
     });
 
