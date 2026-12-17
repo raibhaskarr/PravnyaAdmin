@@ -128,8 +128,8 @@ export function ScheduleTemplatesPage() {
           <strong>{isSuperadmin ? "New Pravnya template" : "New centre template"}</strong>
           <span className="hint-text">You can also save any child's schedule as a template from the child's Visual schedules tab (their own photos are left out).</span>
           <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-            <Dropdown value={language} options={LANGUAGES} onChange={(e) => setLanguage(e.value)} />
-            <Dropdown value={kind} options={KINDS} optionLabel="label" optionValue="value" onChange={(e) => setKind(e.value)} />
+            <Dropdown ariaLabel="Template language" value={language} options={LANGUAGES} onChange={(e) => setLanguage(e.value)} />
+            <Dropdown ariaLabel="Template type" value={kind} options={KINDS} optionLabel="label" optionValue="value" onChange={(e) => setKind(e.value)} />
             <InputText value={request} onChange={(e) => setRequest(e.target.value)} placeholder="Describe it, e.g. getting a haircut, 5 steps" style={{ flex: 1, minWidth: 240 }} maxLength={500} />
             <Button label="Draft" icon="pi pi-file-edit" loading={busy === "ai"} disabled={busy !== "" || request.trim().length < 3} onClick={() => make("ai", () => api.draftScheduleTemplate(token!, { kind, language, request }))} />
             <Button
@@ -149,6 +149,7 @@ export function ScheduleTemplatesPage() {
       <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
         <span className="field-label">Show</span>
         <Dropdown
+          ariaLabel="Language filter"
           value={filter}
           options={[
             { label: "All languages", value: "all" },

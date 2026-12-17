@@ -34,11 +34,46 @@
   background: var(--color-danger-soft);
 }
 
+.p-button.p-component.p-button-text:not(.p-button-danger) {
+  color: var(--color-primary);
+}
+
+.p-button.p-component.p-button-text.p-button-danger {
+  color: var(--color-danger);
+}
+
+.p-button.p-component .p-button-label {
+  color: inherit;
+}
+
 /* PrimeReact's info tag uses a pale blue background with a low-contrast blue label by
    default. Keep the informational meaning while making the badge readable on white. */
+.p-tag.p-component {
+  color: #ffffff;
+}
+
+.p-tag.p-component .p-tag-value {
+  color: inherit;
+}
+
 .p-tag.p-tag-info.p-component {
   background: #1d4ed8;
-  color: #ffffff;
+}
+
+.p-tag.p-tag-success.p-component {
+  background: #15803d;
+}
+
+.p-tag.p-tag-warning.p-component {
+  background: #a16207;
+}
+
+.p-tag.p-tag-danger.p-component {
+  background: #b91c1c;
+}
+
+.p-tag.p-component:not(.p-tag-info):not(.p-tag-success):not(.p-tag-warning):not(.p-tag-danger) {
+  background: #475569;
 }
 
 .admin-shell {
