@@ -34,6 +34,13 @@
   background: var(--color-danger-soft);
 }
 
+/* PrimeReact's info tag uses a pale blue background with a low-contrast blue label by
+   default. Keep the informational meaning while making the badge readable on white. */
+.p-tag.p-tag-info.p-component {
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
 .admin-shell {
   display: flex;
   min-height: 100vh;

@@ -86,7 +86,9 @@ test.describe("care-team handoff: therapist to parent and back", () => {
     await test.step("BR-XROLE-003 therapist drafts and publishes a home session", async () => {
       await page.getByRole("tab", { name: "Home sessions" }).click();
       await expect(page.getByText("New home session", { exact: true })).toBeVisible();
-      await page.getByRole("checkbox").first().check();
+      const firstGoal = page.locator("label").filter({ has: page.locator('input[type="checkbox"]') }).first();
+      await expect(firstGoal).toBeVisible();
+      await firstGoal.click();
       await page.getByRole("button", { name: /Draft session/ }).click();
       await expect(page.getByText(/Drafted by Pravnya from the goals/)).toBeVisible();
       await page.getByRole("button", { name: "Publish to the parent", exact: true }).click();
