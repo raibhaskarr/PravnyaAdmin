@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { prisma } from "../../config/prisma";
 import { conflict, notFound } from "../../common/errors/AppError";
 import { AuthUser } from "../../common/middleware/auth";
@@ -14,6 +15,36 @@ import { CreateParentInput, UpdateParentInput } from "./parents.schemas";
 function canSeeEveryKidInTenant(user: AuthUser) {
   return user.role === "TENANT_ADMIN" || user.role === "VIEWER";
 }
+
+// Parent records contain self-service credentials and notification/account metadata. Staff-side
+// parent endpoints only need this small public projection; never serialize the Prisma row itself.
+const parentPublicSelect = {
+  id: true,
+  email: true,
+  fatherName: true,
+  motherName: true,
+  mobile: true,
+  addressLine1: true,
+  city: true
+} satisfies Prisma.ParentSelect;
+
+// Keep this response compatible with the kids endpoint. ParentDetailPage renders the assigned
+// support team directly from each kid, so the relation must be present even when it is empty.
+const parentDetailKidInclude = {
+  therapists: {
+    include: {
+      therapist: {
+        select: {
+          id: true,
+          name: true,
+          disciplineIds: true,
+          status: true,
+          tenant: { select: { id: true, name: true } }
+        }
+      }
+    }
+  }
+} satisfies Prisma.KidInclude;
 
 export const parentsService = {
   // A parent isn't tenant-scoped -- a sibling can be at a different tenant entirely (see
@@ -46,7 +77,8 @@ export const parentsService = {
 
     const parents = await prisma.parent.findMany({
       where: { id: { in: [...kidCountByParentId.keys()] } },
-      orderBy: { createdAt: "desc" }
+      orderBy: { createdAt: "desc" },
+      select: parentPublicSelect
     });
     return parents.map((parent) => ({ ...parent, kidCount: kidCountByParentId.get(parent.id)! }));
   },
@@ -60,18 +92,19 @@ export const parentsService = {
     const filter = await kidVisibilityFilter(user);
     const kids = await prisma.kid.findMany({
       where: { ...filter, parentId },
-      orderBy: { firstName: "asc" }
+      orderBy: { firstName: "asc" },
+      include: parentDetailKidInclude
     });
 
     if (kids.length === 0) {
       if (canSeeEveryKidInTenant(user)) {
-        const parent = await prisma.parent.findFirst({ where: { id: parentId, createdByTenantId: user.tenantId! } });
+        const parent = await prisma.parent.findFirst({ where: { id: parentId, createdByTenantId: user.tenantId! }, select: parentPublicSelect });
         if (parent) return { parent, kids };
       }
       throw notFound("Parent not found");
     }
 
-    const parent = await prisma.parent.findUniqueOrThrow({ where: { id: parentId } });
+    const parent = await prisma.parent.findUniqueOrThrow({ where: { id: parentId }, select: parentPublicSelect });
     return { parent, kids };
   },
 
@@ -79,7 +112,9 @@ export const parentsService = {
   // THERAPIST never reaches this, so canSeeEveryKidInTenant's narrower carve-out never needs to
   // apply to a parent they themselves created.
   create(actor: AuthUser, input: CreateParentInput) {
-    return findOrCreateParent({ ...input, actorTenantId: actor.tenantId! });
+    return findOrCreateParent({ ...input, actorTenantId: actor.tenantId! }).then((parent) =>
+      prisma.parent.findUniqueOrThrow({ where: { id: parent.id }, select: parentPublicSelect })
+    );
   },
 
   // TENANT_ADMIN-only (see routes) -- same visibility check as get() so an admin can't reach into
@@ -106,7 +141,8 @@ export const parentsService = {
         motherName: input.motherName,
         addressLine1: input.addressLine1,
         city: input.city
-      }
+      },
+      select: parentPublicSelect
     });
   }
 };
