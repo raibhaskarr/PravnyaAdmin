@@ -47,8 +47,8 @@ test.describe("Superadmin lifecycle and content", () => {
       await expect(page.getByText("VERIFIED", { exact: true })).toBeVisible();
 
       await page.getByRole("tab", { name: "Activity", exact: true }).click();
-      await expect(page.getByText("Status changed", { exact: true })).toBeVisible();
-      await expect(page.getByText("KYC status changed", { exact: true })).toBeVisible();
+      await expect(page.getByText(/Status changed:/).first()).toBeVisible();
+      await expect(page.getByText(/KYC status changed:/).first()).toBeVisible();
     });
 
     await test.step("BR-PLAT-003 superadmin can inspect taxonomy and home guides", async () => {

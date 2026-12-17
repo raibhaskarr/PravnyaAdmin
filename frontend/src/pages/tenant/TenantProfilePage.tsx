@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { TabView, TabPanel } from "primereact/tabview";
 import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
 import { Button } from "primereact/button";
@@ -58,6 +57,7 @@ export function TenantProfilePage() {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [activeTab, setActiveTab] = useState<"overview" | "profile" | "activity">("overview");
 
   function load() {
     api.getOwnTenantProfile(token!).then((t) => {
@@ -96,16 +96,39 @@ export function TenantProfilePage() {
     <div>
       <h1>{tenant.name}</h1>
 
-      <TabView>
-        <TabPanel header="Overview">
+      <div className="admin-tabs" role="tablist" aria-label="Tenant profile sections">
+        {([
+          ["overview", "Overview"],
+          ["profile", "Business Profile"],
+          ["activity", "Activity"]
+        ] as const).map(([id, label]) => (
+          <button
+            key={id}
+            id={`tenant-profile-tab-${id}`}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === id}
+            aria-controls={`tenant-profile-panel-${id}`}
+            className={activeTab === id ? "admin-tab admin-tab-active" : "admin-tab"}
+            onClick={() => setActiveTab(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {activeTab === "overview" ? (
+        <section id="tenant-profile-panel-overview" role="tabpanel" aria-labelledby="tenant-profile-tab-overview">
           <div className="form-panel" style={{ maxWidth: 480 }}>
             <Field label="Kids" value={health?.totalKids} />
             <Field label="No goals yet" value={health?.kidsWithNoGoals} />
             <Field label="No activity in 30 days" value={health?.kidsWithNoRecentActivity} />
           </div>
-        </TabPanel>
+        </section>
+      ) : null}
 
-        <TabPanel header="Business Profile">
+      {activeTab === "profile" ? (
+        <section id="tenant-profile-panel-profile" role="tabpanel" aria-labelledby="tenant-profile-tab-profile">
           <p className="hint-text" style={{ marginBottom: "1.25rem" }}>
             Tell us more about {tenant.name} -- this helps us verify your account and shows up wherever your profile is displayed.
           </p>
@@ -123,15 +146,17 @@ export function TenantProfilePage() {
 
             <Button label={saving ? "Saving..." : "Save"} className="p-button-sm" onClick={handleSave} disabled={saving} />
           </div>
-        </TabPanel>
+        </section>
+      ) : null}
 
-        <TabPanel header="Activity">
+      {activeTab === "activity" ? (
+        <section id="tenant-profile-panel-activity" role="tabpanel" aria-labelledby="tenant-profile-tab-activity">
           <DataTable value={auditLog} emptyMessage="No activity recorded yet." size="small" stripedRows>
             <Column header="When" body={(entry: AuditLogEntry) => new Date(entry.createdAt).toLocaleString()} />
             <Column header="Change" body={auditLabel} />
           </DataTable>
-        </TabPanel>
-      </TabView>
+        </section>
+      ) : null}
     </div>
   );
 }

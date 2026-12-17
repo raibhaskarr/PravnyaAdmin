@@ -16,6 +16,24 @@
   border-color: var(--color-primary-hover);
 }
 
+.p-button.p-component.p-button-outlined {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.p-button.p-component.p-button-outlined.p-button-danger {
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+
+.p-button.p-component.p-button-outlined:enabled:hover {
+  background: var(--color-primary-soft);
+}
+
+.p-button.p-component.p-button-outlined.p-button-danger:enabled:hover {
+  background: var(--color-danger-soft);
+}
+
 .admin-shell {
   display: flex;
   min-height: 100vh;
@@ -177,6 +195,35 @@
   flex-wrap: wrap;
 }
 
+.admin-tabs {
+  display: flex;
+  gap: 0.35rem;
+  margin: 0 0 1rem;
+  border-bottom: 1px solid #e1e4e8;
+  overflow-x: auto;
+}
+
+.admin-tab {
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: #5b6270;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  padding: 0.65rem 0.85rem;
+  white-space: nowrap;
+}
+
+.admin-tab:hover,
+.admin-tab-active {
+  color: var(--color-primary);
+}
+
+.admin-tab-active {
+  border-bottom-color: var(--color-primary);
+}
+
 .summary-stat-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -211,7 +258,7 @@
 }
 
 .summary-stat-detail {
-  color: #8a90a3;
+  color: #5b6270;
   font-size: 0.78rem;
   overflow: hidden;
   text-overflow: ellipsis;

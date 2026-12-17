@@ -30,7 +30,7 @@ test.describe("admin accessible names and keyboard paths", () => {
 
     const nav = page.getByRole("navigation").first();
     await expectNamedVisibleControls(nav.locator("button:visible, a:visible"));
-    await page.getByRole("link", { name: "Taxonomy", exact: true }).click();
+    await page.getByRole("menuitem", { name: /Taxonomy/ }).click();
     await expect(page.getByRole("heading", { name: "Canonical Taxonomy", exact: true })).toBeVisible();
     await expectNamedVisibleControls(page.locator("button:visible, a:visible"));
   });

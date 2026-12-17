@@ -80,7 +80,7 @@ test.describe("care-team handoff: therapist to parent and back", () => {
       await page.getByLabel("Label", { exact: true }).fill("I want");
       await page.getByRole("button", { name: "Save board", exact: true }).click();
       await expect(page.getByText(/Saved\. It's on the family's phone/)).toBeVisible();
-      await expect(page.getByText("I want", { exact: true })).toBeVisible();
+      await expect(page.getByRole("button", { name: "I want", exact: true })).toBeVisible();
     });
 
     await test.step("BR-XROLE-003 therapist drafts and publishes a home session", async () => {
