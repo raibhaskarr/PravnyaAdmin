@@ -4,6 +4,18 @@
 @import "primereact/resources/primereact.min.css";
 @import "primeicons/primeicons.css";
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* PrimeReact's indigo defaults are not sufficiently contrast-safe for the admin's light
    surfaces. Keep the existing component shapes, but use the product green for primary actions. */
 .p-button.p-component:not(.p-button-text):not(.p-button-outlined) {
