@@ -26,6 +26,9 @@ test.describe("parent accessible names and keyboard paths", () => {
 
     const composer = page.getByPlaceholder(/Ask Pravnya anything about/);
     await composer.focus();
+    // Send is intentionally disabled while the composer is empty, so it is not in the
+    // keyboard tab order yet. Type a small probe before asserting the action order.
+    await composer.fill("keyboard check");
     await page.keyboard.press("Tab");
     await expect(page.locator(":focus")).toHaveAccessibleName("Send");
     await page.keyboard.press("Tab");

@@ -55,8 +55,9 @@ export function BetaInterestsPage() {
       <h1>Beta interest</h1>
       <p className="hint-text">People who asked to hear about the Pravnya beta.</p>
       <div className="page-toolbar" style={{ gap: "0.75rem" }}>
-        <Dropdown value={status} options={statusOptions} onChange={(event) => setStatus(event.value)} placeholder="All statuses" />
-        <InputText value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void load(); }} placeholder="Search name, email or location" />
+        <label className="sr-only" htmlFor="beta-interest-status-filter">Status filter</label>
+        <Dropdown inputId="beta-interest-status-filter" ariaLabel="Beta interest status" value={status} options={statusOptions} onChange={(event) => setStatus(event.value)} placeholder="All statuses" />
+        <InputText aria-label="Search beta interest" value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void load(); }} placeholder="Search name, email or location" />
         <Button label="Search" icon="pi pi-search" onClick={() => void load()} />
         <Button label="Refresh" icon="pi pi-refresh" className="p-button-text" onClick={() => void load()} />
       </div>
@@ -68,7 +69,12 @@ export function BetaInterestsPage() {
         <Column header="Interest" body={(item: BetaInterest) => label(item.interest)} />
         <Column field="location" header="Location" />
         <Column header="Needs" body={(item: BetaInterest) => <span title={item.workflow}>{item.workflow.length > 70 ? `${item.workflow.slice(0, 70)}…` : item.workflow}</span>} />
-        <Column header="Status" body={(item: BetaInterest) => <Dropdown value={item.status} options={STATUSES.map((value) => ({ label: value, value }))} onChange={(event) => void update(item, event.value)} />} />
+        <Column header="Status" body={(item: BetaInterest) => (
+          <>
+            <label className="sr-only" htmlFor={`beta-interest-status-${item.id}`}>Status for {item.name}</label>
+            <Dropdown inputId={`beta-interest-status-${item.id}`} ariaLabel={`Status for ${item.name}`} value={item.status} options={STATUSES.map((value) => ({ label: value, value }))} onChange={(event) => void update(item, event.value)} />
+          </>
+        )} />
       </DataTable>
     </div>
   );

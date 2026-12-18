@@ -42,7 +42,7 @@ export function ContactSubmissionsPage() {
   return <div>
     <h1>Contact Us</h1>
     <p className="hint-text">Messages submitted through pravnya.com.</p>
-    <div className="page-toolbar" style={{ gap: "0.75rem" }}><Dropdown value={status} options={statusOptions} onChange={(event) => setStatus(event.value)} /><InputText value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void load(); }} placeholder="Search name, email or subject" /><Button label="Search" icon="pi pi-search" onClick={() => void load()} /><Button label="Refresh" icon="pi pi-refresh" className="p-button-text" onClick={() => void load()} /></div>
+    <div className="page-toolbar" style={{ gap: "0.75rem" }}><label className="sr-only" htmlFor="contact-status-filter">Status filter</label><Dropdown inputId="contact-status-filter" ariaLabel="Contact submission status" value={status} options={statusOptions} onChange={(event) => setStatus(event.value)} /><InputText aria-label="Search contact submissions" value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void load(); }} placeholder="Search name, email or subject" /><Button label="Search" icon="pi pi-search" onClick={() => void load()} /><Button label="Refresh" icon="pi pi-refresh" className="p-button-text" onClick={() => void load()} /></div>
     {error ? <p className="error-text">{error}</p> : null}
     <DataTable value={items} loading={loading} stripedRows size="small" emptyMessage="No contact messages yet." paginator rows={50} totalRecords={total}>
       <Column field="createdAt" header="Submitted" sortable body={(item: ContactSubmission) => new Date(item.createdAt).toLocaleString()} />
@@ -50,7 +50,7 @@ export function ContactSubmissionsPage() {
       <Column header="Role" body={(item: ContactSubmission) => label(item.role)} />
       <Column field="subject" header="Subject" body={(item: ContactSubmission) => item.subject || "—"} />
       <Column header="Message" body={(item: ContactSubmission) => <span title={item.message}>{item.message.length > 90 ? `${item.message.slice(0, 90)}…` : item.message}</span>} />
-      <Column header="Status" body={(item: ContactSubmission) => <Dropdown value={item.status} options={STATUSES.map((value) => ({ label: value.replace(/_/g, " "), value }))} onChange={(event) => void update(item, event.value)} />} />
+      <Column header="Status" body={(item: ContactSubmission) => <><label className="sr-only" htmlFor={`contact-status-${item.id}`}>Status for {item.name}</label><Dropdown inputId={`contact-status-${item.id}`} ariaLabel={`Status for ${item.name}`} value={item.status} options={STATUSES.map((value) => ({ label: value.replace(/_/g, " "), value }))} onChange={(event) => void update(item, event.value)} /></>} />
     </DataTable>
   </div>;
 }

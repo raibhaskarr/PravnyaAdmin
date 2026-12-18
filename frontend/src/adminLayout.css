@@ -4,6 +4,90 @@
 @import "primereact/resources/primereact.min.css";
 @import "primeicons/primeicons.css";
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* PrimeReact's indigo defaults are not sufficiently contrast-safe for the admin's light
+   surfaces. Keep the existing component shapes, but use the product green for primary actions. */
+.p-button.p-component:not(.p-button-text):not(.p-button-outlined) {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.p-button.p-component:not(.p-button-text):not(.p-button-outlined):enabled:hover {
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+}
+
+.p-button.p-component.p-button-outlined {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.p-button.p-component.p-button-outlined.p-button-danger {
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+
+.p-button.p-component.p-button-outlined:enabled:hover {
+  background: var(--color-primary-soft);
+}
+
+.p-button.p-component.p-button-outlined.p-button-danger:enabled:hover {
+  background: var(--color-danger-soft);
+}
+
+.p-button.p-component.p-button-text:not(.p-button-danger) {
+  color: var(--color-primary);
+}
+
+.p-button.p-component.p-button-text.p-button-danger {
+  color: var(--color-danger);
+}
+
+.p-button.p-component .p-button-label {
+  color: inherit !important;
+}
+
+/* PrimeReact's info tag uses a pale blue background with a low-contrast blue label by
+   default. Keep the informational meaning while making the badge readable on white. */
+.p-tag.p-component {
+  color: #ffffff;
+}
+
+.p-tag.p-component .p-tag-value {
+  color: inherit !important;
+}
+
+.p-tag.p-tag-info.p-component {
+  background: #1d4ed8;
+}
+
+.p-tag.p-tag-success.p-component {
+  background: #15803d;
+}
+
+.p-tag.p-tag-warning.p-component {
+  background: #a16207;
+}
+
+.p-tag.p-tag-danger.p-component {
+  background: #b91c1c;
+}
+
+.p-tag.p-component:not(.p-tag-info):not(.p-tag-success):not(.p-tag-warning):not(.p-tag-danger) {
+  background: #475569;
+}
+
 .admin-shell {
   display: flex;
   min-height: 100vh;
@@ -112,11 +196,38 @@
   min-width: 0;
 }
 
-.admin-breadcrumb.p-breadcrumb {
+.admin-breadcrumb {
   background: transparent;
-  border: none;
   padding: 0 0 1.1rem;
   font-size: 0.82rem;
+}
+
+.admin-breadcrumb-list {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  color: #6b7280;
+}
+
+.admin-breadcrumb-list button {
+  border: 0;
+  background: none;
+  color: #5965d9;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+}
+
+.admin-breadcrumb-list button:hover {
+  text-decoration: underline;
+}
+
+.admin-breadcrumb-list [aria-current="page"] {
+  color: #4c536e;
+  font-weight: 600;
 }
 
 .admin-content h1 {
@@ -136,6 +247,35 @@
   justify-content: space-between;
   gap: 0.75rem;
   flex-wrap: wrap;
+}
+
+.admin-tabs {
+  display: flex;
+  gap: 0.35rem;
+  margin: 0 0 1rem;
+  border-bottom: 1px solid #e1e4e8;
+  overflow-x: auto;
+}
+
+.admin-tab {
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: #5b6270;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  padding: 0.65rem 0.85rem;
+  white-space: nowrap;
+}
+
+.admin-tab:hover,
+.admin-tab-active {
+  color: var(--color-primary);
+}
+
+.admin-tab-active {
+  border-bottom-color: var(--color-primary);
 }
 
 .summary-stat-grid {
@@ -172,7 +312,7 @@
 }
 
 .summary-stat-detail {
-  color: #8a90a3;
+  color: #5b6270;
   font-size: 0.78rem;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -275,7 +415,7 @@
     color: #4c536e;
   }
 
-  .admin-breadcrumb.p-breadcrumb {
+  .admin-breadcrumb {
     padding-bottom: 0.8rem;
   }
 

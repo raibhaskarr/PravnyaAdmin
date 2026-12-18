@@ -177,7 +177,9 @@ export const aacBoardsService = {
 // ---------- Templates ----------
 
 /** Creates the built-in Pravnya boards (English and Hindi) that don't exist yet. Never overwrites. */
-export async function ensureBuiltInBoards() {
+let ensureBuiltInBoardsInFlight: Promise<void> | null = null;
+
+async function ensureBuiltInBoardsOnce() {
   const existing = new Set((await prisma.aacBoardTemplate.findMany({ where: { builtInKey: { not: null } }, select: { builtInKey: true } })).map((t) => t.builtInKey));
   for (const b of BUILT_IN_BOARDS) {
     for (const lang of ["en", "hi"] as const) {
@@ -213,6 +215,22 @@ export async function ensureBuiltInBoards() {
         .create({ data: { builtInKey: key, name: b.name[lang], language: lang, rows: b.rows, cols: b.cols, homePageId: pages[0].id, pages: json(pages), createdByName: "Pravnya" } })
         .catch(() => undefined); // created by a parallel request
     }
+  }
+}
+
+/**
+ * Several first requests can ask for templates at the same time. Serialize only
+ * the in-flight bootstrap (and clear it afterwards so test/database resets can
+ * seed again) instead of allowing concurrent create calls to race on builtInKey.
+ */
+export async function ensureBuiltInBoards() {
+  if (!ensureBuiltInBoardsInFlight) {
+    ensureBuiltInBoardsInFlight = ensureBuiltInBoardsOnce();
+  }
+  try {
+    await ensureBuiltInBoardsInFlight;
+  } finally {
+    ensureBuiltInBoardsInFlight = null;
   }
 }
 

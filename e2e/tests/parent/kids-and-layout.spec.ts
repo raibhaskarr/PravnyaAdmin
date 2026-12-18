@@ -6,8 +6,15 @@ test("a parent with two children can switch between them", async ({ page, reques
   const [aaravGoal] = await listGoals(request, family.token, family.kidIds[0]);
   await signIn(page, family.email, family.password);
 
-  // Starts on the first child; the name in the header is a switcher.
-  await expect(page.getByRole("button", { name: "Aarav" })).toBeVisible();
+  // The API does not promise creation order, so select Aarav explicitly before
+  // asserting the goal content. The name in the header is a switcher.
+  const currentKid = page.getByRole("button", { name: /^(Aarav|Diya)( Test)?$/ }).first();
+  await expect(currentKid).toBeVisible({ timeout: 15_000 });
+  if (!(await currentKid.innerText()).startsWith("Aarav")) {
+    await currentKid.click();
+    await page.getByRole("button", { name: /Aarav/ }).click();
+  }
+  await expect(page.getByRole("button", { name: /Aarav/ })).toBeVisible();
   await openTab(page, "Goals");
   await expect(page.getByText(aaravGoal.title)).toBeVisible();
 

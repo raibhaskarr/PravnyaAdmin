@@ -26,7 +26,7 @@ test.describe("media and provider recovery", () => {
     const family = await createFamily(request, { goals: 1 });
     const [goal] = await listGoals(request, family.token, family.kidIds[0]);
     let failed = false;
-    await page.route("**/api/ai/extract-evidence", async (route) => {
+    await page.route("**/api/parent-kids/*/goals/extract-evidence", async (route) => {
       if (!failed) {
         failed = true;
         await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: { message: "AI temporarily unavailable" } }) });

@@ -30,7 +30,8 @@ test.describe("Tenant Admin care-team setup", () => {
       await dialog.getByLabel("First name", { exact: true }).fill(kidName);
       await dialog.getByLabel("Last name", { exact: true }).fill("Test");
       await dialog.getByLabel("Gender", { exact: true }).fill("Female");
-      await dialog.getByLabel("Demo Therapist", { exact: true }).check();
+      // PrimeReact renders the checkbox input visually hidden; click its visible label.
+      await dialog.getByText("Demo Therapist", { exact: true }).click();
       await dialog.getByRole("button", { name: "Create parent", exact: true }).click();
       await expect(page.getByRole("row").filter({ hasText: parentEmail })).toBeVisible();
     });

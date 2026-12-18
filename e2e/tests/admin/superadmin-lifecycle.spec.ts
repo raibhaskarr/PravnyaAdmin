@@ -38,15 +38,17 @@ test.describe("Superadmin lifecycle and content", () => {
 
       await page.getByRole("tab", { name: "KYC", exact: true }).click();
       await page.getByRole("button", { name: "Edit", exact: true }).click();
-      await page.getByRole("combobox").click();
+      const kycStatus = page.locator(".p-dropdown:visible");
+      await expect(kycStatus).toHaveCount(1);
+      await kycStatus.click();
       await page.getByRole("option", { name: "Verified", exact: true }).click();
       await page.getByLabel("Notes").fill("Synthetic QA verification");
       await page.getByRole("button", { name: "Save", exact: true }).click();
       await expect(page.getByText("VERIFIED", { exact: true })).toBeVisible();
 
       await page.getByRole("tab", { name: "Activity", exact: true }).click();
-      await expect(page.getByText("Status changed", { exact: true })).toBeVisible();
-      await expect(page.getByText("KYC status changed", { exact: true })).toBeVisible();
+      await expect(page.getByText(/Status changed:/).first()).toBeVisible();
+      await expect(page.getByText(/KYC status changed:/).first()).toBeVisible();
     });
 
     await test.step("BR-PLAT-003 superadmin can inspect taxonomy and home guides", async () => {

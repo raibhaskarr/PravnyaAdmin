@@ -63,18 +63,32 @@ test.describe("care-team handoff: therapist to parent and back", () => {
 
     await test.step("BR-XROLE-002 therapist creates and saves an AAC board", async () => {
       await page.getByRole("tab", { name: "AAC board" }).click();
-      await page.getByRole("button", { name: "Empty board", exact: true }).click();
-      await page.getByRole("button", { name: "Empty square 1,1" }).click();
+      // The admin media-recovery suite runs against the same seeded child and can
+      // leave a board behind. Reset it through the same browser flow before this
+      // handoff test creates its own board.
+      const deleteBoard = page.getByRole("button", { name: "Delete board", exact: true });
+      const emptyBoard = page.getByRole("button", { name: "Empty board", exact: true });
+      await expect(deleteBoard.or(emptyBoard)).toBeVisible({ timeout: 15_000 });
+      if (await deleteBoard.isVisible()) {
+        await deleteBoard.click();
+        await expect(emptyBoard).toBeVisible();
+      }
+      await emptyBoard.click();
+      const emptySquare = page.getByRole("button", { name: "Empty square 1,1", exact: true });
+      await expect(emptySquare).toBeVisible({ timeout: 15_000 });
+      await emptySquare.click();
       await page.getByLabel("Label", { exact: true }).fill("I want");
       await page.getByRole("button", { name: "Save board", exact: true }).click();
       await expect(page.getByText(/Saved\. It's on the family's phone/)).toBeVisible();
-      await expect(page.getByText("I want", { exact: true })).toBeVisible();
+      await expect(page.getByRole("button", { name: "I want", exact: true })).toBeVisible();
     });
 
     await test.step("BR-XROLE-003 therapist drafts and publishes a home session", async () => {
       await page.getByRole("tab", { name: "Home sessions" }).click();
       await expect(page.getByText("New home session", { exact: true })).toBeVisible();
-      await page.getByRole("checkbox").first().check();
+      const firstGoal = page.locator("label").filter({ has: page.locator('input[type="checkbox"]') }).first();
+      await expect(firstGoal).toBeVisible();
+      await firstGoal.click();
       await page.getByRole("button", { name: /Draft session/ }).click();
       await expect(page.getByText(/Drafted by Pravnya from the goals/)).toBeVisible();
       await page.getByRole("button", { name: "Publish to the parent", exact: true }).click();

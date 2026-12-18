@@ -25,7 +25,8 @@
   --pv-blue-100: #dce9fd;
   --pv-ink: #1c2b22;
   --pv-ink-soft: #5b6b61;
-  --pv-ink-faint: #8b998f;
+  /* Must remain readable on --pv-bg and --pv-surface; the former value failed WCAG AA. */
+  --pv-ink-faint: #65766b;
   --pv-bg: #f7faf8;
   --pv-surface: #ffffff;
   --pv-border: #e3ebe4;

@@ -117,6 +117,22 @@ jobs:
         working-directory: e2e
       - run: npx playwright test
         working-directory: e2e
+      - name: Summarize browser failures
+        if: failure()
+        shell: bash
+        run: |
+          {
+            echo "## Playwright failure summary"
+            mapfile -t contexts < <(find e2e/test-results -name error-context.md -type f | sort)
+            if (( ${#contexts[@]} == 0 )); then
+              echo "No Playwright error-context files were produced."
+            else
+              for context in "${contexts[@]}"; do
+                echo "### ${context#e2e/test-results/}"
+                sed -n '1,120p' "$context"
+              done
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
