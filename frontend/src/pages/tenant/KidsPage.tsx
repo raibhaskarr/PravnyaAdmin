@@ -32,6 +32,7 @@ export function KidsPage() {
   const [selectedTherapistIds, setSelectedTherapistIds] = useState<Set<string>>(new Set());
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const canEdit = user?.role === "TENANT_ADMIN";
 
   function load() {
@@ -88,6 +89,21 @@ export function KidsPage() {
     }
   }
 
+  async function handleDelete(kid: Kid) {
+    const kidLabel = `${kid.firstName} ${kid.lastName}`;
+    if (!window.confirm(`Delete ${kidLabel}? This permanently removes the child's goals, evidence, sessions, schedules, AAC board and media. The parent account, if any, remains. This cannot be undone.`)) return;
+    setError("");
+    setDeletingId(kid.id);
+    try {
+      await api.deleteKid(token!, kid.id);
+      load();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Failed to delete kid");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   const activeKids = kids.filter((kid) => kid.status === "ACTIVE").length;
   const linkedKids = kids.filter((kid) => kid.parentId).length;
   const assignedKids = kids.filter((kid) => kid.therapists.length > 0).length;
@@ -109,6 +125,8 @@ export function KidsPage() {
         </div>
       ) : null}
 
+      {error ? <p className="error-text">{error}</p> : null}
+
       <DataTable
         value={kids}
         loading={loading}
@@ -125,6 +143,24 @@ export function KidsPage() {
         <Column field="status" header="Status" sortable />
         <Column header="Parent" body={(k: Kid) => (k.parent ? formatParentName(k.parent) : "—")} />
         <Column header="Therapists" body={(k: Kid) => k.therapists.map((t) => t.therapist.name).join(", ") || "—"} />
+        {canEdit ? (
+          <Column
+            header="Actions"
+            body={(k: Kid) => (
+              <Button
+                label="Delete"
+                icon="pi pi-trash"
+                className="p-button-sm p-button-outlined p-button-danger"
+                loading={deletingId === k.id}
+                disabled={deletingId !== null}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  void handleDelete(k);
+                }}
+              />
+            )}
+          />
+        ) : null}
       </DataTable>
 
       <Dialog header="New kid" visible={dialogOpen} onHide={() => setDialogOpen(false)} style={{ width: "min(560px, 94vw)" }} modal>

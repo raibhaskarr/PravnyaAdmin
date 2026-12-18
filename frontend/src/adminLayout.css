@@ -29,8 +29,11 @@
 }
 
 .p-button.p-component.p-button-outlined {
-  color: var(--color-primary);
-  border-color: var(--color-primary);
+  /* Keep outlined controls on a white surface so their label remains readable
+     even when PrimeReact's theme styles are loaded after the application CSS. */
+  color: #1f5d48 !important;
+  background: #ffffff;
+  border-color: #1f5d48;
 }
 
 .p-button.p-component.p-button-outlined.p-button-danger {

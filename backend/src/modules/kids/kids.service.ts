@@ -4,6 +4,7 @@ import { AuthUser } from "../../common/middleware/auth";
 import { assertCanAccessKid, kidVisibilityFilter } from "../../common/access/kidAccess";
 import { recordAuditLog } from "../../common/audit/auditLog.service";
 import { findOrCreateParent } from "../../common/parents/findOrCreateParent";
+import { mediaService } from "../media/media.service";
 import { CreateKidInput, UpdateKidInput } from "./kids.schemas";
 
 // Shared across list/get -- includes each assigned therapist's own tenant so the frontend can
@@ -117,5 +118,20 @@ export const kidsService = {
       },
       include: kidDetailInclude
     });
+  },
+
+  async remove(actor: AuthUser, kidId: string) {
+    const kid = await assertCanAccessKid(actor, kidId);
+    const pictures = await prisma.mediaAsset.findMany({
+      where: { kidId },
+      select: { id: true, tenantId: true, kidId: true, storageKey: true }
+    });
+
+    // The Kid foreign keys are configured with onDelete: Cascade for the child's clinical and
+    // product data. Remove the database row first, then clean up the external media objects and
+    // preserve their deletion audit events (MediaAuditEvent intentionally has no Kid FK).
+    await prisma.kid.delete({ where: { id: kid.id } });
+    await mediaService.removeAssets(pictures, "DELETED_WITH_KID");
+    await recordAuditLog(actor, { tenantId: actor.tenantId!, action: "KID_DELETED", fromValue: null, toValue: null });
   }
 };

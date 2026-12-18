@@ -42,3 +42,13 @@ kidsRoutes.patch(
     res.json(await kidsService.update(req.user!, req.params.kidId, req.body));
   })
 );
+
+kidsRoutes.delete(
+  "/:kidId",
+  requireRole("TENANT_ADMIN"),
+  validateRequest({ params: kidParamsSchema }),
+  asyncHandler(async (req, res) => {
+    await kidsService.remove(req.user!, req.params.kidId);
+    res.status(204).end();
+  })
+);
