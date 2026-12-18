@@ -37,6 +37,7 @@ export function ParentDetailPage() {
   const [error, setError] = useState("");
   const [loadError, setLoadError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const canEdit = user?.role === "TENANT_ADMIN";
 
   function load() {
@@ -99,6 +100,21 @@ export function ParentDetailPage() {
     }
   }
 
+  async function handleDelete() {
+    if (!parent) return;
+    if (!window.confirm("Delete this parent account? The parent's login and parent-owned data will be removed, and their children will be unlinked. Child therapy records remain. This cannot be undone.")) return;
+    setError("");
+    setDeleting(true);
+    try {
+      await api.deleteParent(token!, parent.id);
+      navigate("/tenant/parents", { replace: true });
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Failed to delete parent");
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   if (!parentId) return null;
   if (loadError) {
     return (
@@ -120,7 +136,14 @@ export function ParentDetailPage() {
       <Link to="/tenant/parents" className="hint-text" style={{ display: "inline-block", marginBottom: "0.75rem" }}>
         ← Back to Parents
       </Link>
-      <h1>{formatParentName(parent)}</h1>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem" }}>
+        <h1>{formatParentName(parent)}</h1>
+        {canEdit ? (
+          <Button label="Delete parent" icon="pi pi-trash" className="p-button-sm p-button-outlined p-button-danger" onClick={handleDelete} loading={deleting} disabled={deleting} />
+        ) : null}
+      </div>
+
+      {error ? <p className="error-text">{error}</p> : null}
 
       <div className="form-panel" style={{ maxWidth: 480, marginBottom: "1.25rem" }}>
         <div className="field-grid">

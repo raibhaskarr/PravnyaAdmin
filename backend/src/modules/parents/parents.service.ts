@@ -3,7 +3,9 @@ import { prisma } from "../../config/prisma";
 import { conflict, notFound } from "../../common/errors/AppError";
 import { AuthUser } from "../../common/middleware/auth";
 import { kidVisibilityFilter } from "../../common/access/kidAccess";
+import { recordAuditLog } from "../../common/audit/auditLog.service";
 import { findOrCreateParent } from "../../common/parents/findOrCreateParent";
+import { mediaService } from "../media/media.service";
 import { CreateParentInput, UpdateParentInput } from "./parents.schemas";
 
 // TENANT_ADMIN/VIEWER already see every kid in their own tenant (kidVisibilityFilter's own
@@ -144,5 +146,38 @@ export const parentsService = {
       },
       select: parentPublicSelect
     });
+  },
+
+  async remove(actor: AuthUser, parentId: string) {
+    await parentsService.get(actor, parentId);
+    const parentKids = await prisma.kid.findMany({ where: { parentId }, select: { id: true, tenantId: true } });
+
+    // A Parent is a household identity and may have children at several centres. A tenant admin
+    // must not be able to erase another centre's parent relationship by deleting the same account
+    // here. The parent can still delete the account from the parent app, or the other centre can
+    // be handled first.
+    if (parentKids.some((kid) => kid.tenantId !== actor.tenantId)) {
+      throw conflict("This parent is also linked to a child at another centre. Ask the parent to delete their account from Profile, or remove the other centre relationship first.", "PARENT_SHARED_WITH_ANOTHER_TENANT");
+    }
+
+    const kidIds = parentKids.map((kid) => kid.id);
+    const parent = await prisma.parent.findUniqueOrThrow({ where: { id: parentId }, select: { email: true } });
+    const parentPictures = await prisma.mediaAsset.findMany({
+      where: { uploadedByParentId: parentId },
+      select: { id: true, tenantId: true, kidId: true, storageKey: true }
+    });
+
+    // Match the parent-account purge semantics: preserve centre-owned child records, but remove
+    // parent-only conversations, schedules and parent-created visual schedules. The Parent row's
+    // relations then cascade where appropriate and Kid.parentId is set null by the schema.
+    await prisma.$transaction([
+      prisma.companionMessage.deleteMany({ where: { kidId: { in: kidIds } } }),
+      prisma.scheduleSlot.deleteMany({ where: { kidId: { in: kidIds } } }),
+      prisma.visualSchedule.deleteMany({ where: { kidId: { in: kidIds }, source: "PARENT" } }),
+      prisma.parentVerificationCode.deleteMany({ where: { email: parent.email } }),
+      prisma.parent.delete({ where: { id: parentId } })
+    ]);
+    await mediaService.removeAssets(parentPictures, "DELETED_WITH_ACCOUNT");
+    await recordAuditLog(actor, { tenantId: actor.tenantId!, action: "PARENT_DELETED", fromValue: null, toValue: null });
   }
 };

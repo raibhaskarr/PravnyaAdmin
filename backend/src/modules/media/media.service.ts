@@ -119,7 +119,7 @@ export async function canView(viewer: Viewer, asset: { kidId: string | null; ten
 
 type Actor = { kind: "STAFF" | "PARENT" | "SYSTEM"; id: string | null };
 
-function recordEvent(asset: { id: string; tenantId: string; kidId: string | null }, action: "UPLOADED" | "DELETED_UNUSED" | "DELETED_WITH_ACCOUNT", actor: Actor) {
+function recordEvent(asset: { id: string; tenantId: string; kidId: string | null }, action: "UPLOADED" | "DELETED_UNUSED" | "DELETED_WITH_ACCOUNT" | "DELETED_WITH_KID", actor: Actor) {
   return prisma.mediaAuditEvent.create({ data: { tenantId: asset.tenantId, mediaId: asset.id, kidId: asset.kidId, action, actorKind: actor.kind, actorId: actor.id } });
 }
 
@@ -208,8 +208,8 @@ export const mediaService = {
     return { body, mimeType: asset.mimeType };
   },
 
-  /** Deletes the files and rows of these pictures, recording why. */
-  async removeAssets(assets: { id: string; tenantId: string; kidId: string | null; storageKey: string }[], action: "DELETED_UNUSED" | "DELETED_WITH_ACCOUNT") {
+/** Deletes the files and rows of these pictures, recording why. */
+  async removeAssets(assets: { id: string; tenantId: string; kidId: string | null; storageKey: string }[], action: "DELETED_UNUSED" | "DELETED_WITH_ACCOUNT" | "DELETED_WITH_KID") {
     if (!assets.length) return;
     await removeFiles(assets.map((a) => a.storageKey));
     await prisma.mediaAsset.deleteMany({ where: { id: { in: assets.map((a) => a.id) } } });

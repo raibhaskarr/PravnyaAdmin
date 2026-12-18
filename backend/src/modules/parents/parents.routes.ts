@@ -43,3 +43,13 @@ parentsRoutes.patch(
     res.json(await parentsService.update(req.user!, req.params.parentId, req.body));
   })
 );
+
+parentsRoutes.delete(
+  "/:parentId",
+  requireRole("TENANT_ADMIN"),
+  validateRequest({ params: parentParamsSchema }),
+  asyncHandler(async (req, res) => {
+    await parentsService.remove(req.user!, req.params.parentId);
+    res.status(204).end();
+  })
+);

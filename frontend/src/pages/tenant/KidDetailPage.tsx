@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { TabView, TabPanel } from "primereact/tabview";
 import { Button } from "primereact/button";
 import { Dialog } from "primereact/dialog";
@@ -42,6 +42,7 @@ function formatDob(dob: string | null): string | null {
 
 export function KidDetailPage() {
   const { kidId } = useParams<{ kidId: string }>();
+  const navigate = useNavigate();
   const { token, user } = useAuth();
   const [kid, setKid] = useState<Kid | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -57,6 +58,7 @@ export function KidDetailPage() {
   const [savingOverview, setSavingOverview] = useState(false);
   const [overviewError, setOverviewError] = useState("");
   const [loadError, setLoadError] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const canEdit = user?.role !== "VIEWER";
   // Inviting or reassigning a kid's support team is a Tenant Admin call, not a therapist's --
   // even a therapist already assigned to this kid can't bring on another therapist for it.
@@ -137,6 +139,22 @@ export function KidDetailPage() {
     }
   }
 
+  async function handleDelete() {
+    if (!kid) return;
+    const kidLabel = `${kid.firstName} ${kid.lastName}`;
+    if (!window.confirm(`Delete ${kidLabel}? This permanently removes the child's goals, evidence, sessions, schedules, AAC board and media. The parent account, if any, remains. This cannot be undone.`)) return;
+    setError("");
+    setDeleting(true);
+    try {
+      await api.deleteKid(token!, kid.id);
+      navigate("/tenant/kids", { replace: true });
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Failed to delete kid");
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   if (!kidId) return null;
   if (loadError) return <LoadError message="We couldn't load this child's profile." onRetry={load} />;
   if (!kid) return <p className="empty-state">Loading...</p>;
@@ -153,6 +171,14 @@ export function KidDetailPage() {
       <h1>
         {kidLabel} <span className="hint-text" style={{ fontWeight: 400, fontSize: "0.9rem" }}>{kid.status}</span>
       </h1>
+
+      {canEditOverview ? (
+        <div style={{ marginBottom: "1rem" }}>
+          <Button label="Delete kid" icon="pi pi-trash" className="p-button-sm p-button-outlined p-button-danger" onClick={handleDelete} loading={deleting} disabled={deleting} />
+        </div>
+      ) : null}
+
+      {error ? <p className="error-text">{error}</p> : null}
 
       <TabView renderActiveOnly>
         <TabPanel header="Overview">

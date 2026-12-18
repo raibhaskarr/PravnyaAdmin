@@ -43,6 +43,7 @@ export function ParentsPage() {
   const [selectedTherapistIds, setSelectedTherapistIds] = useState<Set<string>>(new Set());
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const canEdit = user?.role === "TENANT_ADMIN";
 
   function load() {
@@ -121,6 +122,20 @@ export function ParentsPage() {
     }
   }
 
+  async function handleDelete(parent: ParentSummary) {
+    if (!window.confirm("Delete this parent account? The parent's login and parent-owned data will be removed, and their children will be unlinked. Child therapy records remain. This cannot be undone.")) return;
+    setError("");
+    setDeletingId(parent.id);
+    try {
+      await api.deleteParent(token!, parent.id);
+      load();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Failed to delete parent");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   return (
     <div>
       <h1>Parents</h1>
@@ -130,6 +145,8 @@ export function ParentsPage() {
           <Button label="New parent" icon="pi pi-plus" className="p-button-sm" onClick={openDialog} />
         </div>
       ) : null}
+
+      {error ? <p className="error-text">{error}</p> : null}
 
       <DataTable
         value={parents}
@@ -148,6 +165,24 @@ export function ParentsPage() {
         <Column field="mobile" header="Mobile" />
         <Column field="city" header="City" sortable body={(p: ParentSummary) => p.city ?? "—"} />
         <Column header="Kids" sortable sortField="kidCount" body={(p: ParentSummary) => p.kidCount} />
+        {canEdit ? (
+          <Column
+            header="Actions"
+            body={(p: ParentSummary) => (
+              <Button
+                label="Delete"
+                icon="pi pi-trash"
+                className="p-button-sm p-button-outlined p-button-danger"
+                loading={deletingId === p.id}
+                disabled={deletingId !== null}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  void handleDelete(p);
+                }}
+              />
+            )}
+          />
+        ) : null}
       </DataTable>
 
       <Dialog
