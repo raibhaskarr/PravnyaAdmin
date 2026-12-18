@@ -31,6 +31,10 @@ async function auditRoute(page: Page, route: string) {
 
 async function signIn(page: Page, email: string, password: string) {
   await page.goto(`${ADMIN_APP_URL}/login`);
+  // The route redirects authenticated users away from /login. Clear the
+  // browser session before switching roles within the same test context.
+  await page.evaluate(() => localStorage.removeItem("pravnyaadmin_auth"));
+  await page.goto(`${ADMIN_APP_URL}/login`);
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
